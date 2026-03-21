@@ -1,0 +1,8 @@
+django
+python-dotenv
+djangorestframework
+django-cors-headers
+djangorestframework_simplejwt
+mysqlclient
+gunicorn
+whitenoise
