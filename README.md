@@ -7,7 +7,7 @@ Dependencies:
 - djangorestframework
 - django-cors-headers
 - djangorestframework_simplejwt
-- mysqlclient
+- PyMySQL
 - gunicorn
 - whitenoise
 - django-tailwind-cli
