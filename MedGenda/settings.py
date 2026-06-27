@@ -151,10 +151,12 @@ STATIC_URL = '/static/'
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'assets/static'),]
+STATICFILES_DIRS = [BASE_DIR / "assets/static"]
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+TAILWIND_CLI_AUTOMATIC_DOWNLOAD = True # Permitir la descarga automática de Tailwind CLI si no está presente (No recomendado para producción)
+ 
 TAILWIND_CLI_SRC_CSS = "assets/static/css/styles.css"
 
 TAILWIND_CLI_MAPPINGS = {
