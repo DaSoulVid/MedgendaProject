@@ -1,0 +1,45 @@
+<aside class="w-72 bg-YaleBlue text-white shrink-0 hidden lg:flex flex-col">
+    <div class="p-8 flex items-center space-x-3 border-b border-StormyTeal">
+        <div class="bg-Seaweed p-2 rounded-lg">
+            <i class="fas fa-stethoscope text-xl text-white"></i>
+        </div>
+        <span class="text-xl font-bold tracking-tight">MedConnect</span>
+    </div>
+    
+    <nav class="flex-1 p-6 space-y-4">
+        
+        <a href="{% url 'dashboard' %}" 
+           class="flex items-center space-x-3 p-3 rounded-xl transition-all
+           {% if request.resolver_match.url_name == 'dashboard' %}
+               bg-StormyTeal text-white shadow-sm border border-StormyTeal/50
+           {% else %}
+               text-AlabasterGrey hover:bg-StormyTeal/50 hover:text-white
+           {% endif %}">
+            <i class="fas fa-chart-pie w-5 {% if request.resolver_match.url_name == 'dashboard' %}text-MutedTeal{% endif %}"></i>
+            <span class="font-medium">Dashboard</span>
+        </a>
+
+        <a href="{% url 'calendario' %}" 
+           class="flex items-center space-x-3 p-3 rounded-xl transition-all
+           {% if request.resolver_match.url_name == 'calendario' %}
+               bg-StormyTeal text-white shadow-sm border border-StormyTeal/50
+           {% else %}
+               text-AlabasterGrey hover:bg-StormyTeal/50 hover:text-white
+           {% endif %}">
+            <i class="fas fa-calendar-alt w-5 {% if request.resolver_match.url_name == 'calendario' %}text-MutedTeal{% endif %}"></i>
+            <span>Calendario</span>
+        </a>
+
+        <a href="{% url 'pacientes' %}" 
+           class="flex items-center space-x-3 p-3 rounded-xl transition-all
+           {% if request.resolver_match.url_name == 'pacientes' %}
+               bg-StormyTeal text-white shadow-sm border border-StormyTeal/50
+           {% else %}
+               text-AlabasterGrey hover:bg-StormyTeal/50 hover:text-white
+           {% endif %}">
+            <i class="fas fa-user-injured w-5 {% if request.resolver_match.url_name == 'pacientes' %}text-MutedTeal{% endif %}"></i>
+            <span>Pacientes</span>
+        </a>
+
+    </nav>
+</aside>

@@ -1,3 +1,9 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from .models import Usuario, Medico, Paciente, Consulta
 
-# Register your models here.
+# Registramos los modelos básicos
+admin.site.register(Usuario, UserAdmin)
+admin.site.register(Medico)
+admin.site.register(Paciente)
+admin.site.register(Consulta)

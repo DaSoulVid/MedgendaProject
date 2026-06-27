@@ -1,0 +1,66 @@
+{% load tailwind_cli %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - MedGenda</title>
+    
+    {% tailwind_css %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-AlabasterGrey/50 font-sans antialiased flex items-center justify-center min-h-screen">
+
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-lg shadow-YaleBlue/5 border border-AlabasterGrey p-8 m-4">
+        
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-MutedTeal/30 text-Seaweed mb-4">
+                <i class="fas fa-user-md text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-YaleBlue">Bienvenido a MedGenda</h2>
+            <p class="text-sm text-StormyTeal mt-2">Ingresa tus credenciales para acceder a tu agenda médica</p>
+        </div>
+
+        <form method="POST" action="{% url 'login' %}" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-200 flex items-center gap-2">
+                <i class="fas fa-exclamation-circle"></i>
+                <span>Usuario o contraseña incorrectos. Por favor, intenta de nuevo.</span>
+            </div>
+            {% endif %}
+
+            <div>
+                <label for="id_username" class="block text-sm font-bold text-YaleBlue mb-2">Nombre de Usuario</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-StormyTeal/50">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <input type="text" name="username" id="id_username" required
+                           class="w-full pl-10 pr-4 py-3 rounded-xl border border-AlabasterGrey focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none transition-all text-YaleBlue bg-AlabasterGrey/10 focus:bg-white"
+                           placeholder="ej: drperez">
+                </div>
+            </div>
+
+            <div>
+                <label for="id_password" class="block text-sm font-bold text-YaleBlue mb-2">Contraseña</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-StormyTeal/50">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <input type="password" name="password" id="id_password" required
+                           class="w-full pl-10 pr-4 py-3 rounded-xl border border-AlabasterGrey focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none transition-all text-YaleBlue bg-AlabasterGrey/10 focus:bg-white"
+                           placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-YaleBlue hover:bg-StormyTeal text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md shadow-YaleBlue/20 mt-4">
+                Iniciar Sesión
+            </button>
+        </form>
+
+    </div>
+
+</body>
+</html>

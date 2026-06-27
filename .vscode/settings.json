@@ -1,0 +1,20 @@
+{
+	"liveServer.settings.fullReload": true,
+	"liveServer.settings.donotVerifyTags": false,
+	"files.associations": {
+		"*.html": "django-html",
+		"*.css": "tailwindcss"
+	},
+	"editor.quickSuggestions": {
+  	"strings": "on"
+	},
+	"tailwindCSS.emmetCompletions": true,
+	"tailwindCSS.includeLanguages": {
+		"*.html": "django-html"
+	},
+	"tailwindCSS.files.exclude": [
+		"**/.git/**"
+	]
+
+
+}

@@ -1,0 +1,79 @@
+{% extends 'agenda/base.html' %}
+
+{% block title %}Dashboard Medico{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-alabaster-grey border-l-4 border-l-seaweed">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-stormy-teal font-medium">Citas Hoy</p>
+                <p class="text-2xl font-black text-yale-blue">14</p>
+            </div>
+            <div class="bg-muted-teal/30 p-3 rounded-lg text-seaweed">
+                <i class="fas fa-clock text-lg"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-alabaster-grey border-l-4 border-l-yale-blue">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-stormy-teal font-medium">Nuevos Pacientes</p>
+                <p class="text-2xl font-black text-yale-blue">3</p>
+            </div>
+            <div class="bg-alabaster-grey p-3 rounded-lg text-yale-blue">
+                <i class="fas fa-user-plus text-lg"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-alabaster-grey overflow-hidden">
+    <div class="p-6 flex items-center justify-between border-b border-alabaster-grey/50">
+        <h2 class="font-bold text-yale-blue text-lg">Próximos Pacientes</h2>
+        <div class="flex gap-2">
+            <input type="text" placeholder="Buscar paciente..." class="text-sm border border-alabaster-grey rounded-lg px-4 py-2 focus:ring-2 focus:ring-stormy-teal outline-none text-yale-blue">
+            <button class="bg-seaweed hover:bg-stormy-teal transition-colors text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                + Nueva Cita
+            </button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-alabaster-grey/30">
+                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Paciente</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Servicio</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Hora</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Estado</th>
+                    <th class="px-6 py-4"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-alabaster-grey/50">
+                <tr class="hover:bg-alabaster-grey/20 transition-colors group">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-muted-teal/40 text-yale-blue flex items-center justify-center text-xs font-bold">LF</div>
+                            <span class="text-sm font-semibold text-yale-blue">Lucía Fernández</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-stormy-teal">Chequeo General</td>
+                    <td class="px-6 py-4 text-sm font-mono font-bold text-yale-blue">09:30</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-muted-teal/30 text-seaweed border border-seaweed/20">
+                            Confirmado
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button class="opacity-0 group-hover:opacity-100 transition-opacity text-stormy-teal hover:text-yale-blue">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+	--color-YaleBlue: #214E69;
+	--color-StormyTeal: #216869;
+	--color-Seaweed: #49a078;
+	--color-MutedTeal: #9cc5a1;
+	--color-AlabasterGrey: #dce1de;
+}
+
+@layer base {
+	body {
+		@apply bg-AlabasterGrey/40 font-sans antialiased text-YaleBlue;
+	}
+}
+
+@layer components {
+	.sidebar {
+		@apply flex-center w-1/6 h-full bg-YaleBlue float-left text-white;
+	}
+	.sidebar-list-item {
+		@apply flex-center w-full h-12 text-white hover:bg-StormyTeal;
+	}
+}
+
+@utility flex-center{
+	@apply flex items-center justify-center;
+}
