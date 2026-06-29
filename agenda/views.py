@@ -1,14 +1,21 @@
 from django.contrib.auth.decorators import login_required
 from datetime import datetime, timedelta
 from django.shortcuts import render
+from .models import Consulta, Medico, Usuario
+from agenda import utils
 
-from .models import Consulta
-
+# Pagina inicial usada solo para testing
 @login_required
 def index(request):
     template = 'agenda/index.html'
-    return render(request, template)
 
+    context = {
+        'user': request,
+        'especialidad': utils.get_especialidad_medico(request)
+        }
+    return render(request, template, context)
+
+# Vista Calendario para el medico
 @login_required
 def calendario(request):
     # Si el usuario es un administrador pero no un médico, podría dar otro error.
@@ -49,13 +56,19 @@ def calendario(request):
         'fecha_actual': fecha_actual,
         'fecha_siguiente': (fecha_actual + timedelta(days=1)).strftime('%Y-%m-%d'),
         'fecha_anterior': (fecha_actual - timedelta(days=1)).strftime('%Y-%m-%d'),
+        'especialidad': utils.get_especialidad_medico(request)
     }
     return render(request, 'agenda/calendario.html', context)
 
 @login_required
 def dashboard(request):
     template = 'agenda/dashboard.html'
-    return render(request, template)
+
+    context = {
+        'user': request,
+        'especialidad': utils.get_especialidad_medico(request)
+        }
+    return render(request, template, context)
 
 
 def base_sidebar(request):

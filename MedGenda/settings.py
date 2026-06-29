@@ -30,7 +30,7 @@ SECRET_KEY = 'django-insecure-tt4b+%5czmh11kb9y1&pio!+peat2k+%ncz4nvz=hcd^28xj(6
 # Estableciendo que DEBUG sea False en producción (Railway) pero True en local
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['medgendaproject-production.up.railway.app']
+ALLOWED_HOSTS = ['medgendaproject-production.up.railway.app', 'localhost', '127.0.0.1']
 
 # Permitir solicitudes CSRF desde el dominio de Railway
 CSRF_TRUSTED_ORIGINS = ['https://medgendaproject-production.up.railway.app']
@@ -156,6 +156,10 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [BASE_DIR / "assets/static"]
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = os.path.join(BASE_DIR, 'assets/media')
 
 TAILWIND_CLI_AUTOMATIC_DOWNLOAD = True # Permitir la descarga automática de Tailwind CLI si no está presente (No recomendado para producción)
  

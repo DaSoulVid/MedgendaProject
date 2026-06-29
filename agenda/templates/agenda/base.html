@@ -18,13 +18,18 @@
 
         <div class="flex-1 flex flex-col min-w-0">
             <header class="h-20 bg-white border-b border-AlabasterGrey flex items-center justify-between px-8 shadow-sm">
-                <h1 class="text-xl font-bold text-YaleBlue">{% block header_title %}Resumen General{% endblock %}</h1>
+                <div class="flex items-center gap-2">
+                    <button id="sidebarToggle" aria-label="Abrir menú" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-AlabasterGrey/50 text-YaleBlue bg-white shadow-sm hover:bg-AlabasterGrey transition">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="text-xl font-bold text-YaleBlue">{% block header_title %}Resumen General{% endblock %}</h1>
+                </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right">
                         <p class="text-sm font-bold text-YaleBlue leading-tight">{{ request.user.get_full_name|default:"Dr. Usuario" }}</p>
-                        <p class="text-xs text-StormyTeal">Cardiólogo</p>
+                        <p class="text-xs text-StormyTeal">{{ especialidad|default:"Sin especialidad" }}</p>
                     </div>
-                    <img src="https://ui-avatars.com/api/?name={{ request.user.first_name }}&background=214E69&color=fff" class="w-10 h-10 rounded-full border-2 border-MutedTeal" alt="Avatar">
+                    <img src="{% if request.user.foto_perfil != None  %} {{ request.user.foto_perfil.url }} {% else %} https://ui-avatars.com/api/?name={{ request.user.first_name }}&background=214E69&color=fff&length=1 {% endif %}" class="w-10 h-10 rounded-full border-2 border-MutedTeal" alt="Avatar">
                 </div>
             </header>
 
@@ -34,7 +39,8 @@
             </main>
         </div>
     </div>
-
+    <div id="sidebarOverlay" class="md:hidden fixed inset-0 z-30 hidden bg-black/40"></div>
+    <script src="{% static 'js/main.js' %}" defer></script>
 </body>
 
 </html>

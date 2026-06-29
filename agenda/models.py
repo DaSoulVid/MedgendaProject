@@ -6,6 +6,9 @@ from django.contrib.auth.models import AbstractUser
 class Usuario(AbstractUser):
     # AbstractUser ya incluye: username, password, email, first_name, last_name
     
+    # Campo para la foto de perfil del usuario
+    foto_perfil = models.ImageField(upload_to='fotos_perfil/', blank=True, null=True)
+
     # Flags para saber qué tipo de usuario es
     es_medico = models.BooleanField(default=False)
     es_paciente = models.BooleanField(default=False)
@@ -44,7 +47,7 @@ class Consulta(models.Model):
     id_consulta = models.AutoField(primary_key=True)
     
     paciente = models.ForeignKey(Paciente, on_delete=models.CASCADE, related_name='consultas_paciente')
-    medico = models.ForeignKey(Medico, on_delete=models.CASCADE, related_name='consultas_medico') # ¡Faltaba esto!
+    medico = models.ForeignKey(Medico, on_delete=models.CASCADE, related_name='consultas_medico')
     
     fecha = models.DateField()
     hora = models.TimeField() # Hora de inicio 
