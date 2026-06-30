@@ -160,7 +160,7 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL = '/media/'
 
 if os.environ.get("RAILWAY_ENVIRONMENT"):
-    MEDIA_ROOT = "/app/media"
+    MEDIA_ROOT = "/app/media/"
 else:
     MEDIA_ROOT = BASE_DIR / "assets/media"
 
