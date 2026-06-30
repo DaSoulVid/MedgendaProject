@@ -7,7 +7,7 @@ class Usuario(AbstractUser):
     # AbstractUser ya incluye: username, password, email, first_name, last_name
     
     # Campo para la foto de perfil del usuario
-    foto_perfil = models.ImageField(upload_to='fotos_perfil/', blank=True, null=True)
+    foto_perfil = models.ImageField(upload_to='', blank=True, null=True)
 
     # Flags para saber qué tipo de usuario es
     es_medico = models.BooleanField(default=False)

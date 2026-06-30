@@ -162,7 +162,7 @@ MEDIA_URL = '/media/'
 if os.environ.get("RAILWAY_ENVIRONMENT"):
     MEDIA_ROOT = "/app/media"
 else:
-    MEDIA_ROOT = BASE_DIR / "media"
+    MEDIA_ROOT = BASE_DIR / "assets/media"
 
 TAILWIND_CLI_AUTOMATIC_DOWNLOAD = True # Permitir la descarga automática de Tailwind CLI si no está presente (No recomendado para producción)
  
