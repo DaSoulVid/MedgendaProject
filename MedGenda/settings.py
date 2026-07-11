@@ -33,7 +33,7 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = [os.environ.get('RAILWAY_PUBLIC_DOMAIN'), 'localhost', '127.0.0.1']
 
 # Permitir solicitudes CSRF desde el dominio de Railway
-CSRF_TRUSTED_ORIGINS = [os.environ.get('RAILWAY_PUBLIC_DOMAIN')]
+CSRF_TRUSTED_ORIGINS = [os.environ.get('CUSTOM_DOMAIN')]
 
 # Application definition
 
