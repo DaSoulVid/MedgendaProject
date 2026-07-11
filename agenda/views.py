@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from datetime import datetime, timedelta
 from django.shortcuts import render
 from .models import Consulta, Medico, Usuario
-from agenda import utils
+from .utils import BaseFunctions as base_f
 
 # Pagina inicial usada solo para testing
 @login_required
@@ -11,11 +11,13 @@ def index(request):
 
     context = {
         'user': request,
-        'especialidad': utils.get_especialidad_medico(request)
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request),
+        'nombre_usuario': request.user.get_full_name(),
         }
     return render(request, template, context)
 
-# Vista Calendario para el medico
+# Vista Calendario
 @login_required
 def calendario(request):
     # Si el usuario es un administrador pero no un médico, podría dar otro error.
@@ -27,9 +29,9 @@ def calendario(request):
     fecha_str = request.GET.get('fecha', datetime.today().strftime('%Y-%m-%d'))
     fecha_actual = datetime.strptime(fecha_str, '%Y-%m-%d').date()
 
-    # 1. Generar todos los intervalos de 15 minutos (09:00 a 14:00)
+    # 1. Generar todos los intervalos de 15 minutos (09:00 a 14:15)
     hora_inicio = datetime.combine(fecha_actual, datetime.min.time()).replace(hour=9, minute=0)
-    hora_fin = datetime.combine(fecha_actual, datetime.min.time()).replace(hour=14, minute=0)
+    hora_fin = datetime.combine(fecha_actual, datetime.min.time()).replace(hour=14, minute=15)
 
 	# Obtencion de los intervalos de 15 minutos
     intervalos = []
@@ -56,26 +58,38 @@ def calendario(request):
         'fecha_actual': fecha_actual,
         'fecha_siguiente': (fecha_actual + timedelta(days=1)).strftime('%Y-%m-%d'),
         'fecha_anterior': (fecha_actual - timedelta(days=1)).strftime('%Y-%m-%d'),
-        'especialidad': utils.get_especialidad_medico(request)
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     }
     return render(request, 'agenda/calendario.html', context)
 
+# Vista Dashboard
 @login_required
 def dashboard(request):
     template = 'agenda/dashboard.html'
 
     context = {
         'user': request,
-        'especialidad': utils.get_especialidad_medico(request)
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
         }
     return render(request, template, context)
 
+# Vista Listado de pacientes
+@login_required
+def pacientes(request):
+    template = 'agenda/pacientes.html'
+    context = {
+        'user': request,
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
+        }
+    return render(request, template, context)
 
 def base_sidebar(request):
     template = 'agenda/base_sidebar.html'
     return render(request, template)
 
-@login_required
-def pacientes(request):
-    template = 'agenda/pacientes.html'
+def base_header(request):
+    template = 'agenda/base_header.html'
     return render(request, template)

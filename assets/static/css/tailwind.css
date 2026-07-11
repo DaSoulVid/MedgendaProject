@@ -28,8 +28,6 @@
     --text-2xl--line-height: calc(2 / 1.5);
     --text-3xl: 1.875rem;
     --text-3xl--line-height: calc(2.25 / 1.875);
-    --text-4xl: 2.25rem;
-    --text-4xl--line-height: calc(2.5 / 2.25);
     --font-weight-normal: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
@@ -270,9 +268,6 @@
   }
   .inline-flex {
     display: inline-flex;
-  }
-  .h-1\/12 {
-    height: calc(1 / 12 * 100%);
   }
   .h-8 {
     height: calc(var(--spacing) * 8);
@@ -615,10 +610,6 @@
     font-size: var(--text-3xl);
     line-height: var(--tw-leading, var(--text-3xl--line-height));
   }
-  .text-4xl {
-    font-size: var(--text-4xl);
-    line-height: var(--tw-leading, var(--text-4xl--line-height));
-  }
   .text-lg {
     font-size: var(--text-lg);
     line-height: var(--tw-leading, var(--text-lg--line-height));
@@ -702,9 +693,6 @@
   }
   .text-YaleBlue {
     color: var(--color-YaleBlue);
-  }
-  .text-black {
-    color: var(--color-black);
   }
   .text-red-600 {
     color: var(--color-red-600);

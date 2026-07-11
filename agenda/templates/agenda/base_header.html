@@ -1,3 +1,21 @@
-<header class="bg-white w-full h-1/12 p-2">
-		<h1 class="text-4xl font-monospace font-bold text-black">Agenda</h1>
+<header class="h-20 bg-white border-b border-AlabasterGrey flex items-center justify-between px-8 shadow-sm">
+    <div class="flex items-center gap-2">
+        <button id="sidebarToggle" aria-label="Abrir menú" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-AlabasterGrey/50 text-YaleBlue bg-white shadow-sm hover:bg-AlabasterGrey transition">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-bold text-YaleBlue">
+            {% block header_title %}Resumen General{% endblock %}
+        </h1>
+    </div>
+    <div class="flex items-center gap-4">
+        <div class="text-right">
+            <p class="text-sm font-bold text-YaleBlue leading-tight">
+                {{ request.user.get_full_name|default:"Dr. Usuario" }}
+            </p>
+            <p class="text-xs text-StormyTeal">
+                {{ especialidad|default:"Sin especialidad" }}
+            </p>
+        </div>
+        <img src="{% if tiene_foto_perfil %} {{ request.user.foto_perfil.url }} {% else %} https://ui-avatars.com/api/?name={{ request.user.first_name }}&background=214E69&color=fff&length=1 {% endif %}" class="w-10 h-10 rounded-full border-2 border-MutedTeal" alt="Avatar"/>
+    </div>
 </header>
