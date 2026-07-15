@@ -30,10 +30,15 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-tt4b+%5czmh11kb9y1&pi
 # Estableciendo que DEBUG sea False en producción (Railway) pero True en local
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = [os.environ.get('RAILWAY_PUBLIC_DOMAIN'), 'localhost', '127.0.0.1']
+# Dominios permitidos segun el entorno (Railway o local)
+if os.environ.get('RAILWAY_ENVIRONMENT'):
 
-# Permitir solicitudes CSRF desde el dominio de Railway
-CSRF_TRUSTED_ORIGINS = [os.environ.get('CUSTOM_DOMAIN')]
+    ALLOWED_HOSTS = [os.environ.get('RAILWAY_PUBLIC_DOMAIN'), 'localhost', '127.0.0.1']
+    CSRF_TRUSTED_ORIGINS = [os.environ.get('CUSTOM_DOMAIN')]
+else:
+
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+    CSRF_TRUSTED_ORIGINS = ['http://localhost:8000']
 
 # Application definition
 

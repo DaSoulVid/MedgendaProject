@@ -39,7 +39,13 @@ class Paciente(models.Model):
     telefono = models.CharField(max_length=25, blank=True, null=True)
 
     def __str__(self):
-        return f"{self.rut}-{self.dv}, {self.nombre} {self.apPaterno}"
+        return f"{self.nombre} {self.apPaterno}, {self.rut}-{self.dv}"
+    
+    def getNombre_completo(self):
+        return f"{self.nombre} {self.apPaterno} {self.apMaterno}"
+    
+    def getRun(self):
+        return f"{self.rut}-{self.dv}"
 
 # 4. MODELO CONSULTA
 class Consulta(models.Model):

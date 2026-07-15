@@ -23,8 +23,15 @@
 
         <form method="POST" action="{% url 'login' %}" class="space-y-6">
             {% csrf_token %}
-            
-            {% if form.errors %}
+            <!-- Mostrar mensajes de error si aplica -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-200 flex items-center gap-2">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% elif form.errors %}
             <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm border border-red-200 flex items-center gap-2">
                 <i class="fas fa-exclamation-circle"></i>
                 <span>Usuario o contraseña incorrectos. Por favor, intenta de nuevo.</span>

@@ -1,8 +1,20 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
 from datetime import datetime, timedelta
 from django.shortcuts import render
 from .models import Consulta, Medico, Usuario
 from .utils import BaseFunctions as base_f
+
+
+class MedicoLoginView(LoginView):
+    def form_valid(self, form):
+        user = form.get_user()
+        # Verificar si el usuario es un médico antes de permitir el inicio de sesión
+        if not getattr(user, 'es_medico', False):
+            messages.error(self.request, 'Solo los médicos pueden acceder.')
+            return self.form_invalid(form)
+        return super().form_valid(form)
 
 # Pagina inicial usada solo para testing
 @login_required
@@ -23,7 +35,7 @@ def calendario(request):
     # Si el usuario es un administrador pero no un médico, podría dar otro error.
     # Verificando que realmente tenga el perfil de médico:
     if not hasattr(request.user, 'perfil_medico'):
-        return render(request, 'error.html', {'mensaje': 'Tu usuario no tiene un perfil médico asignado.'})
+        return render(request, 'login/login.html', {'error_message': 'No tienes permisos para acceder a esta página.'})
     
     # Obtener la fecha seleccionada (por defecto hoy)
     fecha_str = request.GET.get('fecha', datetime.today().strftime('%Y-%m-%d'))
@@ -43,7 +55,7 @@ def calendario(request):
     # 2. Obtener las consultas reales de la base de datos para ese día
     consultas_del_dia = Consulta.objects.filter(medico=request.user.perfil_medico, fecha=fecha_actual)
     # Creamos un diccionario {hora: consulta} para buscar rápido en O(1)
-    consultas_dict = {c.hora_inicio: c for c in consultas_del_dia}
+    consultas_dict = {c.hora: c for c in consultas_del_dia}
 
     # 3. Construir la matriz final para el template
     agenda_slots = []
