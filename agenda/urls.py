@@ -10,6 +10,8 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('calendario/', views.calendario, name='calendario'),
+    path('calendario/agendar/', views.crear_consulta, name='crear_consulta'),
+    path('calendario/nuevo-paciente/', views.crear_paciente, name='crear_paciente'),
     path('pacientes/', views.pacientes, name='pacientes'),
     path('login/', views.MedicoLoginView.as_view(template_name='login/login.html'), name='login'),
 ]

@@ -26,3 +26,7 @@
 @utility flex-center{
 	@apply flex items-center justify-center;
 }
+
+@utility text-input{
+	@apply w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10;
+}

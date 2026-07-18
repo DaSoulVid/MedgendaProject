@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.shortcuts import render, redirect
+from django.urls import reverse
 from datetime import datetime, timedelta
-from django.shortcuts import render
 from .models import Consulta, Medico, Usuario
+from .forms import ConsultaForm, PacienteForm
 from .utils import BaseFunctions as base_f
 
 
@@ -77,6 +79,78 @@ def calendario(request):
     }
     return render(request, 'agenda/calendario.html', context)
 
+# Vista para crear consulta desde calendario
+@login_required
+def crear_consulta(request):
+    fecha = request.GET.get('fecha') or request.POST.get('fecha')
+    hora = request.GET.get('hora') or request.POST.get('hora')
+
+    if not fecha or not hora:
+        return render(request, 'agenda/calendario.html', {
+            'error_message': 'Fecha y hora de la consulta son obligatorias.'
+        })
+
+    if request.method == 'POST':
+        form = ConsultaForm(request.POST)
+        if form.is_valid():
+            if Consulta.objects.filter(medico=request.user.perfil_medico, fecha=fecha, hora=hora).exists():
+                messages.error(request, 'El horario seleccionado ya está ocupado.')
+                return redirect(f"{reverse('calendario')}?fecha={fecha}")
+
+            consulta = form.save(commit=False)
+            consulta.medico = request.user.perfil_medico
+            consulta.fecha = fecha
+            consulta.hora = hora
+            consulta.save()
+            messages.success(request, 'Consulta agendada correctamente.')
+            return redirect(f"{reverse('calendario')}?fecha={fecha}")
+    else:
+        initial = {}
+        paciente_id = request.GET.get('paciente')
+        if paciente_id:
+            initial['paciente'] = paciente_id
+        form = ConsultaForm(initial=initial)
+
+    return render(request, 'agenda/consulta_form.html', {
+        'form': form,
+        'fecha': fecha,
+        'hora': hora,
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
+    })
+
+# Vista para crear un paciente nuevo
+@login_required
+def crear_paciente(request):
+    fecha = request.GET.get('fecha') or request.POST.get('fecha')
+    hora = request.GET.get('hora') or request.POST.get('hora')
+
+    if request.method == 'POST':
+        form = PacienteForm(request.POST)
+        if form.is_valid():
+            paciente = form.save()
+            messages.success(request, 'Paciente agregado correctamente.')
+            params = []
+            if fecha:
+                params.append(f"fecha={fecha}")
+            if hora:
+                params.append(f"hora={hora}")
+            params.append(f"paciente={paciente.pk}")
+            query_string = '?' + '&'.join(params) if params else ''
+            return redirect(f"{reverse('crear_consulta')}{query_string}")
+    else:
+        form = PacienteForm()
+
+    context = {
+        'form': form,
+        'fecha': fecha,
+        'hora': hora,
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
+    }
+
+    return render(request, 'agenda/paciente_form.html', context)
+
 # Vista Dashboard
 @login_required
 def dashboard(request):
@@ -94,16 +168,15 @@ def dashboard(request):
 def pacientes(request):
     template = 'agenda/pacientes.html'
     context = {
-        'user': request,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
         }
     return render(request, template, context)
 
 def base_sidebar(request):
-    template = 'agenda/base_sidebar.html'
-    return render(request, template)
+
+    return render(request, 'agenda/base_sidebar.html')
 
 def base_header(request):
-    template = 'agenda/base_header.html'
-    return render(request, template)
+
+    return render(request, 'agenda/base_header.html')

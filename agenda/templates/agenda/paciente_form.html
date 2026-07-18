@@ -1,0 +1,73 @@
+{% extends 'agenda/base.html' %}
+
+{% block title %}Nuevo Paciente{% endblock %}
+{% block header_title %}Agregar Nuevo Paciente{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-AlabasterGrey p-8">
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="fecha" value="{{ fecha }}">
+        <input type="hidden" name="hora" value="{{ hora }}">
+        {{ form.non_field_errors }}
+
+        <div>
+            {{ form.run.label_tag }}
+            {{ form.run }}
+            {% if form.run.errors %}
+            <p class="text-sm text-red-600 mt-2">{{ form.run.errors }}</p>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                {{ form.nombre.label_tag }}
+                {{ form.nombre }}
+                {% if form.nombre.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.nombre.errors }}</p>
+                {% endif %}
+            </div>
+            <div>
+                {{ form.apPaterno.label_tag }}
+                {{ form.apPaterno }}
+                {% if form.apPaterno.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.apPaterno.errors }}</p>
+                {% endif %}
+            </div>
+            <div>
+                {{ form.apMaterno.label_tag }}
+                {{ form.apMaterno }}
+                {% if form.apMaterno.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.apMaterno.errors }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                {{ form.fecha_nacimiento.label_tag }}
+                {{ form.fecha_nacimiento }}
+                {% if form.fecha_nacimiento.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.fecha_nacimiento.errors }}</p>
+                {% endif %}
+            </div>
+            <div>
+                {{ form.telefono.label_tag }}
+                {{ form.telefono }}
+                {% if form.telefono.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.telefono.errors }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-4">
+            <a href="{% url 'calendario' %}?fecha={{ fecha }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-AlabasterGrey text-YaleBlue hover:bg-AlabasterGrey/30 transition-colors">
+                <i class="fas fa-chevron-left mr-2"></i> Volver al calendario
+            </a>
+            <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-6 py-3 rounded-xl font-bold transition-colors">
+                Guardar paciente
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

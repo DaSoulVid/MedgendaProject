@@ -1,0 +1,47 @@
+{% extends 'agenda/base.html' %}
+
+{% block title %}Agendar Consulta{% endblock %}
+{% block header_title %}Agendar Consulta{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-AlabasterGrey p-8">
+    <div class="mb-6">
+        <h2 class="text-2xl font-bold text-YaleBlue mb-2">Agendar consulta</h2>
+        <p class="text-sm text-StormyTeal">Fecha: <span class="font-semibold text-YaleBlue">{{ fecha }}</span> · Hora: <span class="font-semibold text-YaleBlue">{{ hora }}</span></p>
+    </div>
+
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        <input type="hidden" name="fecha" value="{{ fecha }}">
+        <input type="hidden" name="hora" value="{{ hora }}">
+        {{ form.non_field_errors }}
+
+        <div>
+            <div class="flex items-center justify-between gap-4 mb-2">
+                <div>
+                    {{ form.paciente.label_tag }}
+                </div>
+                <a href="{% url 'crear_paciente' %}?fecha={{ fecha }}&hora={{ hora }}" class="inline-flex items-center gap-2 text-StormyTeal hover:text-YaleBlue text-sm font-semibold">
+                    <i class="fas fa-user-plus"></i> Nuevo paciente
+                </a>
+            </div>
+            {{ form.paciente }}
+            {% if form.paciente.errors %}
+            <p class="text-sm text-red-600 mt-2">{{ form.paciente.errors }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            {{ form.motivo.label_tag }}
+            {{ form.motivo }}
+            {% if form.motivo.errors %}
+            <p class="text-sm text-red-600 mt-2">{{ form.motivo.errors }}</p>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-6 py-3 rounded-xl font-bold transition-colors">
+            Guardar consulta
+        </button>
+    </form>
+</div>
+{% endblock %}
