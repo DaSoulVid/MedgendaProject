@@ -10,7 +10,7 @@
         <a href="?fecha={{ fecha_anterior }}" class="p-2 rounded-lg border border-AlabasterGrey hover:bg-AlabasterGrey/30 text-StormyTeal transition-colors">
             <i class="fas fa-chevron-left"></i>
         </a>
-        <span class="text-lg font-bold text-YaleBlue min-w-[200px] text-center">
+        <span class="text-lg font-bold text-YaleBlue min-w-50 text-center">
             {{ fecha_actual|date:"l, d \d\e F"|localize}}
         </span>
         <a href="?fecha={{ fecha_siguiente }}" class="p-2 rounded-lg border border-AlabasterGrey hover:bg-AlabasterGrey/30 text-StormyTeal transition-colors">
@@ -35,6 +35,8 @@
                     <th class="px-6 py-4 text-left w-24">Hora</th>
                     <th class="px-6 py-4 text-left w-32">Estado</th>
                     <th class="px-6 py-4 text-left">Paciente</th>
+                    <th class="px-6 py-4 text-left">RUN</th>
+                    <th class="px-6 py-4 text-left">Edad</th>
                     <th class="px-6 py-4 text-left">Motivo de Consulta</th>
                     <th class="px-6 py-4 text-right w-40">Acciones</th>
                 </tr>
@@ -53,6 +55,12 @@
                             </td>
                             <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">
                                 {{ slot.consulta.paciente.getNombre_completo }}
+                            </td>
+                            <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">
+                                {{ slot.consulta.paciente.getRun }}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-StormyTeal">
+                                {{ slot.edad }}
                             </td>
                             <td class="px-6 py-4 text-sm text-StormyTeal truncate max-w-xs">
                                 {{ slot.consulta.motivo }}
@@ -76,6 +84,12 @@
                             </td>
                             <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
                                 Sin paciente asignado
+                            </td>
+                            <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
+                                --
+                            </td>
+                            <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
+                                --
                             </td>
                             <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
                                 --

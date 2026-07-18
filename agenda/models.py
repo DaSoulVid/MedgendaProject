@@ -43,7 +43,34 @@ class Paciente(models.Model):
     
     def getNombre_completo(self):
         return f"{self.nombre} {self.apPaterno} {self.apMaterno}"
-    
+
+    ## Funcion para obtener la edad del paciente en meses segun la fecha entregada.
+    def getEdad_en_meses(self, on_date):
+        if on_date < self.fecha_nacimiento:
+            return 0
+
+        years = on_date.year - self.fecha_nacimiento.year
+        months = on_date.month - self.fecha_nacimiento.month
+        days = on_date.day - self.fecha_nacimiento.day
+
+        total_months = years * 12 + months
+        if days < 0:
+            total_months -= 1
+        return total_months
+
+    def get_age_display(self, on_date):
+        if on_date < self.fecha_nacimiento:
+            return '0 días'
+
+        total_months = self.getEdad_en_meses(on_date)
+        if total_months >= 1:
+            return f"{total_months} mes" if total_months == 1 else f"{total_months} meses"
+
+        days = (on_date - self.fecha_nacimiento).days
+        if days < 0:
+            days = 0
+        return f"{days} día" if days == 1 else f"{days} días"
+
     def getRun(self):
         return f"{self.rut}-{self.dv}"
 

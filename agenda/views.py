@@ -60,9 +60,11 @@ def calendario(request):
     # 3. Construir la matriz final para el template
     agenda_slots = []
     for hora in intervalos:
+        consulta = consultas_dict.get(hora)
         agenda_slots.append({
             'hora': hora.strftime('%H:%M'),
-            'consulta': consultas_dict.get(hora)  # Será None si el slot está vacío
+            'consulta': consulta,  # Será None si el slot está vacío
+            'edad': consulta.paciente.get_age_display(fecha_actual) if consulta else None,
         })
 
     context = {
