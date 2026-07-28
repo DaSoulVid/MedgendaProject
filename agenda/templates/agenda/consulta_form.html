@@ -21,7 +21,7 @@
                 <div>
                     {{ form.paciente.label_tag }}
                 </div>
-                <a href="{% url 'crear_paciente' %}?fecha={{ fecha }}&hora={{ hora }}" class="inline-flex items-center gap-2 text-StormyTeal hover:text-YaleBlue text-sm font-semibold">
+                <a href="{% url 'crear_paciente' %}?fecha={{ fecha }}&hora={{ hora }}&next={{ request.get_full_path|urlencode }}" class="inline-flex items-center gap-2 text-StormyTeal hover:text-YaleBlue text-sm font-semibold">
                     <i class="fas fa-user-plus"></i> Nuevo paciente
                 </a>
             </div>

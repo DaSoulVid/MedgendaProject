@@ -9,6 +9,7 @@
         {% csrf_token %}
         <input type="hidden" name="fecha" value="{{ fecha }}">
         <input type="hidden" name="hora" value="{{ hora }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
         {{ form.non_field_errors }}
 
         <div>

@@ -124,24 +124,24 @@ def crear_consulta(request):
 def crear_paciente(request):
     fecha = request.GET.get('fecha') or request.POST.get('fecha')
     hora = request.GET.get('hora') or request.POST.get('hora')
+    next_url = request.GET.get('next') or request.POST.get('next')
 
     if request.method == 'POST':
         form = PacienteForm(request.POST)
         if form.is_valid():
             paciente = form.save()
             messages.success(request, 'Paciente agregado correctamente.')
-            params = []
-            if fecha:
-                params.append(f"fecha={fecha}")
-            if hora:
-                params.append(f"hora={hora}")
-            params.append(f"paciente={paciente.pk}")
-            query_string = '?' + '&'.join(params) if params else ''
-            return redirect(f"{reverse('crear_consulta')}{query_string}")
+            if fecha and hora:
+                params = [f"fecha={fecha}", f"hora={hora}", f"paciente={paciente.pk}"]
+                query_string = '?' + '&'.join(params)
+                return redirect(f"{reverse('crear_consulta')}{query_string}")
+            if next_url:
+                return redirect(next_url)
+            return redirect('pacientes')
     else:
         form = PacienteForm()
 
-    previous_url = request.GET.get('next') or request.META.get('HTTP_REFERER')
+    previous_url = next_url or request.META.get('HTTP_REFERER')
     if not previous_url:
         previous_url = f"{reverse('calendario')}?fecha={fecha}" if fecha else reverse('calendario')
 
@@ -150,6 +150,7 @@ def crear_paciente(request):
         'fecha': fecha,
         'hora': hora,
         'previous_url': previous_url,
+        'next_url': next_url,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     }
