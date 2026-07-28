@@ -3,8 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import render, redirect
 from django.urls import reverse
-from datetime import datetime, timedelta
-from .models import Consulta, Medico, Usuario
+from datetime import datetime, date, timedelta
+from .models import Consulta, Medico, Usuario, Paciente
 from .forms import ConsultaForm, PacienteForm
 from .utils import BaseFunctions as base_f
 
@@ -166,8 +166,23 @@ def dashboard(request):
 # Vista Listado de pacientes
 @login_required
 def pacientes(request):
+    # Listar solo los pacientes asociados al médico actual, ordenados por apellido paterno.
+    pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=request.user.perfil_medico).distinct().order_by('apPaterno')
+    hoy = date.today()
+
+    pacientes = [
+        {
+            'nombre_completo': paciente.getNombre_completo(),
+            'run': paciente.getRun(),
+            'edad': paciente.get_age_display(hoy),
+            'telefono': paciente.telefono or '-',
+        }
+        for paciente in pacientes_medico
+    ]
+
     template = 'agenda/pacientes.html'
     context = {
+        'pacientes': pacientes,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
         }
