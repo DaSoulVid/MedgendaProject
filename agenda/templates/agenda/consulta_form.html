@@ -1,21 +1,53 @@
 {% extends 'agenda/base.html' %}
 
-{% block title %}Agendar Consulta{% endblock %}
-{% block header_title %}Agendar Consulta{% endblock %}
+{% block title %}{% if editar %}Editar Consulta{% else %}Agendar Consulta{% endif %}{% endblock %}
+{% block header_title %}{% if editar %}Editar Consulta{% else %}Agendar Consulta{% endif %}{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-AlabasterGrey p-8">
     <div class="mb-6">
-        <h2 class="text-2xl font-bold text-YaleBlue mb-2">Agendar consulta</h2>
+        <h2 class="text-2xl font-bold text-YaleBlue mb-2">{% if editar %}Editar consulta{% else %}Agendar consulta{% endif %}</h2>
         <p class="text-sm text-StormyTeal">Fecha: <span class="font-semibold text-YaleBlue">{{ fecha }}</span> · Hora: <span class="font-semibold text-YaleBlue">{{ hora }}</span></p>
     </div>
 
     <form method="POST" class="space-y-6">
         {% csrf_token %}
-        <input type="hidden" name="fecha" value="{{ fecha }}">
-        <input type="hidden" name="hora" value="{{ hora }}">
         {{ form.non_field_errors }}
 
+        {% if editar %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                {{ form.fecha.label_tag }}
+                {{ form.fecha }}
+                {% if form.fecha.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.fecha.errors }}</p>
+                {% endif %}
+            </div>
+            <div>
+                {{ form.hora.label_tag }}
+                {{ form.hora }}
+                {% if form.hora.errors %}
+                <p class="text-sm text-red-600 mt-2">{{ form.hora.errors }}</p>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            {{ form.estado.label_tag }}
+            {{ form.estado }}
+            {% if form.estado.errors %}
+            <p class="text-sm text-red-600 mt-2">{{ form.estado.errors }}</p>
+            {% endif %}
+        </div>
+        <div>
+            {{ form.motivo.label_tag }}
+            {{ form.motivo }}
+            {% if form.motivo.errors %}
+            <p class="text-sm text-red-600 mt-2">{{ form.motivo.errors }}</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <input type="hidden" name="fecha" value="{{ fecha }}">
+        <input type="hidden" name="hora" value="{{ hora }}">
         <div>
             <div class="flex items-center justify-between gap-4 mb-2">
                 <div>
@@ -30,7 +62,6 @@
             <p class="text-sm text-red-600 mt-2">{{ form.paciente.errors }}</p>
             {% endif %}
         </div>
-
         <div>
             {{ form.motivo.label_tag }}
             {{ form.motivo }}
@@ -38,9 +69,10 @@
             <p class="text-sm text-red-600 mt-2">{{ form.motivo.errors }}</p>
             {% endif %}
         </div>
+        {% endif %}
 
         <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-6 py-3 rounded-xl font-bold transition-colors">
-            Guardar consulta
+            {% if editar %}Guardar cambios{% else %}Guardar consulta{% endif %}
         </button>
     </form>
 </div>

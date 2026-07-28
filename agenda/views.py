@@ -5,7 +5,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from datetime import datetime, date, timedelta
 from .models import Consulta, Medico, Usuario, Paciente
-from .forms import ConsultaForm, PacienteForm
+from .forms import ConsultaForm, PacienteForm, ConsultaEditForm
 from .utils import BaseFunctions as base_f
 
 
@@ -115,6 +115,7 @@ def crear_consulta(request):
         'form': form,
         'fecha': fecha,
         'hora': hora,
+        'editar': False,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     })
@@ -193,6 +194,48 @@ def pacientes(request):
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
         }
     return render(request, template, context)
+
+def editar_consulta(request, consulta_id):
+    consulta = Consulta.objects.filter(pk=consulta_id, medico=request.user.perfil_medico).first()
+    if not consulta:
+        messages.error(request, 'Consulta no encontrada o sin permisos.')
+        return redirect('calendario')
+
+    if request.method == 'POST':
+        form = ConsultaEditForm(request.POST, instance=consulta)
+        if form.is_valid():
+            nueva_fecha = form.cleaned_data['fecha']
+            nueva_hora = form.cleaned_data['hora']
+            conflict = Consulta.objects.filter(
+                medico=request.user.perfil_medico,
+                fecha=nueva_fecha,
+                hora=nueva_hora
+            ).exclude(pk=consulta.pk)
+            if conflict.exists():
+                messages.error(request, 'El horario seleccionado ya está ocupado.')
+            else:
+                form.save()
+                messages.success(request, 'Consulta actualizada correctamente.')
+                return redirect(f"{reverse('calendario')}?fecha={nueva_fecha}")
+    else:
+        datos_iniciales = {
+            'fecha': consulta.fecha.strftime('%Y-%m-%d'),
+            'hora': consulta.hora.strftime('%H:%M'),
+            'estado': consulta.estado,
+            'motivo': consulta.motivo,
+        }
+        form = ConsultaEditForm(instance=consulta, initial=datos_iniciales)
+
+    return render(request, 'agenda/consulta_form.html', {
+        'form': form,
+        'fecha': consulta.fecha,
+        'hora': consulta.hora.strftime('%H:%M'),
+        'editar': True,
+        'consulta': consulta,
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
+    })
+
 
 def base_sidebar(request):
 

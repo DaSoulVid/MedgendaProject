@@ -1,3 +1,4 @@
+from datetime import datetime
 from django import forms
 from .models import Consulta, Paciente
 
@@ -59,7 +60,7 @@ class PacienteForm(forms.ModelForm):
             'telefono': forms.TextInput(attrs=build_widget_attrs()),
         }
 
-	# Validaciones y separacion del RUN en rut y dv
+    # Validaciones y separacion del RUN en rut y dv
     def clean_run(self):
         raw = self.cleaned_data.get('run', '').strip()
         if '-' not in raw:
@@ -107,3 +108,60 @@ class PacienteForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
+
+class ConsultaEditForm(forms.ModelForm):
+    fecha = forms.DateField(
+        widget=forms.DateInput(attrs=build_widget_attrs({
+            'type': 'date'
+        })),
+        label='Fecha'
+    )
+    hora = forms.ChoiceField(
+        choices=[],
+        label='Hora',
+        widget=forms.Select(attrs=build_widget_attrs())
+    )
+    estado = forms.ChoiceField(
+        choices=Consulta.DETALLE,
+        label='Estado',
+        widget=forms.Select(attrs=build_widget_attrs())
+    )
+    motivo = forms.CharField(
+        required=False,
+        label='Motivo de Consulta',
+        widget=forms.Textarea(attrs=build_widget_attrs({
+            'rows': 4,
+            'placeholder': 'Ej: Control de rutina, seguimiento de tratamiento, etc.'
+        }))
+    )
+
+    class Meta:
+        model = Consulta
+        fields = ['fecha', 'hora', 'estado', 'motivo']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        intervalos = []
+        hora_inicio = 9
+        hora_fin = 14
+        minuto = 0
+        while True:
+            valor = f"{hora_inicio:02d}:{minuto:02d}"
+            intervalos.append((valor, valor))
+            if hora_inicio == hora_fin and minuto == 15:
+                break
+            minuto += 15
+            if minuto == 60:
+                minuto = 0
+                hora_inicio += 1
+        self.fields['hora'].choices = intervalos
+
+    def clean_hora(self):
+        hora = self.cleaned_data.get('hora')
+        if isinstance(hora, str):
+            try:
+                return datetime.strptime(hora, '%H:%M').time()
+            except ValueError:
+                raise forms.ValidationError('Hora inválida.')
+        return hora

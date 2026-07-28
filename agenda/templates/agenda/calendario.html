@@ -47,6 +47,7 @@
                     <th class="px-6 py-4 text-left">Paciente</th>
                     <th class="px-6 py-4 text-left">RUN</th>
                     <th class="px-6 py-4 text-left">Edad</th>
+                    <th class="px-6 py-4 text-left">Telefono</th>
                     <th class="px-6 py-4 text-left">Motivo de Consulta</th>
                     <th class="px-6 py-4 text-right w-40">Acciones</th>
                 </tr>
@@ -60,7 +61,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-MutedTeal/40 text-StormyTeal border border-StormyTeal/20">
-                                    ● Ocupado
+                                    {{slot.consulta.estado}}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">
@@ -72,12 +73,20 @@
                             <td class="px-6 py-4 text-sm text-StormyTeal">
                                 {{ slot.edad }}
                             </td>
+                            <td class="px-6 py-4 text-sm text-StormyTeal">
+                                {% if slot.telefono %}
+                                    {{ slot.telefono }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </td>
                             <td class="px-6 py-4 text-sm text-StormyTeal truncate max-w-xs">
                                 {{ slot.consulta.motivo }}
                             </td>
                             <td class="px-6 py-4 text-right text-sm">
                                 <div class="flex justify-end gap-3">
                                     <a href="#" class="text-StormyTeal hover:text-YaleBlue title='Ver Ficha'"><i class="fas fa-eye"></i></a>
+                                    <a href="{% url 'editar_consulta' slot.consulta.pk %}" class="text-StormyTeal hover:text-YaleBlue title='Editar'"><i class="fas fa-edit"></i></a>
                                     <a href="#" class="text-red-600 hover:text-red-800 title='Cancelar'"><i class="fas fa-times-circle"></i></a>
                                 </div>
                             </td>
@@ -94,6 +103,9 @@
                             </td>
                             <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
                                 Sin paciente asignado
+                            </td>
+                            <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
+                                --
                             </td>
                             <td class="px-6 py-4 text-sm italic text-AlabasterGrey font-normal select-none">
                                 --
