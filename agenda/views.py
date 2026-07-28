@@ -31,6 +31,31 @@ def index(request):
         }
     return render(request, template, context)
 
+# Vista Dashboard
+@login_required
+def dashboard(request):
+    template = 'agenda/dashboard.html'
+
+    fecha_hoy = date.today()
+    hora_actual = datetime.now().time()
+    consultas_hoy = Consulta.objects.filter(medico=request.user.perfil_medico, fecha=fecha_hoy)
+    consultas_restantes = consultas_hoy.filter(hora__gte=hora_actual).order_by('hora')
+    nro_consultas_hoy = consultas_hoy.count()
+
+    pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=request.user.perfil_medico).distinct()
+    nro_pacientes = pacientes_medico.count()
+
+    context = {
+        'user': request,
+        'consultas': consultas_hoy,
+        'consultas_restantes': consultas_restantes,
+        'nro_consultas': nro_consultas_hoy,
+        'nro_pacientes': nro_pacientes,
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request),
+        }
+    return render(request, template, context)
+
 # Vista Calendario
 @login_required
 def calendario(request):
@@ -158,17 +183,7 @@ def crear_paciente(request):
 
     return render(request, 'agenda/paciente_form.html', context)
 
-# Vista Dashboard
-@login_required
-def dashboard(request):
-    template = 'agenda/dashboard.html'
 
-    context = {
-        'user': request,
-        'especialidad': base_f.getEspecialidad_medico(request),
-        'tiene_foto_perfil': base_f.hasFoto_perfil(request)
-        }
-    return render(request, template, context)
 
 # Vista Listado de pacientes
 @login_required
