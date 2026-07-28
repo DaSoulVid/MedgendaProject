@@ -2,6 +2,7 @@ from django.urls import path, re_path
 from django.views.static import serve
 from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib.auth.views import LogoutView
 from agenda import admin
 
 from . import views
@@ -15,6 +16,7 @@ urlpatterns = [
     path('calendario/consulta/<int:consulta_id>/eliminar/', views.eliminar_consulta, name='eliminar_consulta'),
     path('calendario/nuevo-paciente/', views.crear_paciente, name='crear_paciente'),
     path('pacientes/', views.pacientes, name='pacientes'),
+    path('logout/', LogoutView.as_view(next_page='login'), name='logout'),
     path('login/', views.MedicoLoginView.as_view(template_name='login/login.html'), name='login'),
 ]
 if not settings.DEBUG:
