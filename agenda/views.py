@@ -141,10 +141,15 @@ def crear_paciente(request):
     else:
         form = PacienteForm()
 
+    previous_url = request.GET.get('next') or request.META.get('HTTP_REFERER')
+    if not previous_url:
+        previous_url = f"{reverse('calendario')}?fecha={fecha}" if fecha else reverse('calendario')
+
     context = {
         'form': form,
         'fecha': fecha,
         'hora': hora,
+        'previous_url': previous_url,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     }

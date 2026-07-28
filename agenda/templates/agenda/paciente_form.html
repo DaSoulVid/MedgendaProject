@@ -61,8 +61,8 @@
         </div>
 
         <div class="flex justify-between items-center gap-4">
-            <a href="{% url 'calendario' %}?fecha={{ fecha }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-AlabasterGrey text-YaleBlue hover:bg-AlabasterGrey/30 transition-colors">
-                <i class="fas fa-chevron-left mr-2"></i> Volver al calendario
+            <a href="{{ previous_url }}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-AlabasterGrey text-YaleBlue hover:bg-AlabasterGrey/30 transition-colors">
+                <i class="fas fa-chevron-left mr-2"></i> Volver
             </a>
             <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-6 py-3 rounded-xl font-bold transition-colors">
                 Guardar paciente

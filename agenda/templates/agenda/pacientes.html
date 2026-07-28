@@ -5,8 +5,11 @@
 
 {% block content %}
 <div class="bg-white rounded-2xl shadow-sm border border-AlabasterGrey overflow-hidden">
-    <div class="p-6 border-b border-AlabasterGrey/50">
+    <div class="p-6 border-b border-AlabasterGrey/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h2 class="font-bold text-yale-blue text-lg">Listado de Pacientes</h2>
+        <a href="{% url 'crear_paciente' %}" class="inline-flex items-center gap-2 bg-Seaweed hover:bg-StormyTeal text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+            <i class="fas fa-user-plus"></i> Agregar paciente
+        </a>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full border-collapse">
