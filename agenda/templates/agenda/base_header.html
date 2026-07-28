@@ -16,6 +16,6 @@
                 {{ especialidad|default:"Sin especialidad" }}
             </p>
         </div>
-        <img src="{% if tiene_foto_perfil %} {{ request.user.foto_perfil.url }} {% else %} https://ui-avatars.com/api/?name={{ request.user.first_name }}&background=214E69&color=fff&length=1 {% endif %}" class="w-10 h-10 rounded-full border-2 border-MutedTeal" alt="Avatar"/>
+        <img src="{% if tiene_foto_perfil and request.user.foto_perfil %}{{ request.user.foto_perfil.url}}{% else %}https://ui-avatars.com/api/?name={{ request.user.get_full_name|default:request.user.username }}&background=214E69&color=fff&length=1{% endif %}" class="w-10 h-10 rounded-full border-2 border-MutedTeal" alt="Avatar"/>
     </div>
 </header>

@@ -14,9 +14,9 @@ class BaseFunctions:
         return especialidad
     
     def hasFoto_perfil(request):
-        if request.user.foto_perfil != None:
-            return True
-        else:
+        foto = getattr(request.user, 'foto_perfil', None)
+        if not foto:
             return False
+        return bool(getattr(foto, 'name', None))
         
     

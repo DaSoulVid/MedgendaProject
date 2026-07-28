@@ -428,6 +428,12 @@
   :where(.divide-AlabasterGrey > :not(:last-child)) {
     border-color: var(--color-AlabasterGrey);
   }
+  :where(.divide-AlabasterGrey\/50 > :not(:last-child)) {
+    border-color: color-mix(in srgb, #dce1de 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-AlabasterGrey) 50%, transparent);
+    }
+  }
   .truncate {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -489,6 +495,12 @@
   .border-Seaweed {
     border-color: var(--color-Seaweed);
   }
+  .border-Seaweed\/20 {
+    border-color: color-mix(in srgb, #49a078 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--color-Seaweed) 20%, transparent);
+    }
+  }
   .border-StormyTeal {
     border-color: var(--color-StormyTeal);
   }
@@ -516,6 +528,12 @@
       border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
     }
   }
+  .border-l-Seaweed {
+    border-left-color: var(--color-Seaweed);
+  }
+  .border-l-YaleBlue {
+    border-left-color: var(--color-YaleBlue);
+  }
   .bg-AlabasterGrey {
     background-color: var(--color-AlabasterGrey);
   }
@@ -523,6 +541,12 @@
     background-color: color-mix(in srgb, #dce1de 10%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-AlabasterGrey) 10%, transparent);
+    }
+  }
+  .bg-AlabasterGrey\/30 {
+    background-color: color-mix(in srgb, #dce1de 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-AlabasterGrey) 30%, transparent);
     }
   }
   .bg-AlabasterGrey\/50 {
@@ -780,18 +804,6 @@
   .opacity-0 {
     opacity: 0%;
   }
-  .opacity-5 {
-    opacity: 5%;
-  }
-  .opacity-10 {
-    opacity: 10%;
-  }
-  .opacity-30 {
-    opacity: 30%;
-  }
-  .opacity-50 {
-    opacity: 50%;
-  }
   .opacity-100 {
     opacity: 100%;
   }
@@ -914,9 +926,6 @@
     }
     .hover\:bg-YaleBlue:hover {
       background-color: var(--color-YaleBlue);
-    }
-    .hover\:bg-red-700:hover {
-      background-color: var(--color-red-700);
     }
     .hover\:text-YaleBlue:hover {
       color: var(--color-YaleBlue);

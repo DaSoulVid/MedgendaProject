@@ -5,62 +5,62 @@
 
 {% block content %}
 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-    <div class="bg-white p-6 rounded-2xl shadow-sm border border-alabaster-grey border-l-4 border-l-seaweed">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-AlabasterGrey border-l-4 border-l-Seaweed">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-stormy-teal font-medium">Citas Hoy</p>
-                <p class="text-2xl font-black text-yale-blue">{{ nro_consultas }}</p>
+                <p class="text-sm text-StormyTeal font-medium">Citas Hoy</p>
+                <p class="text-2xl font-black text-YaleBlue">{{ nro_consultas }}</p>
             </div>
-            <div class="bg-muted-teal/30 p-3 rounded-lg text-seaweed">
+            <div class="bg-MutedTeal/30 p-3 rounded-lg text-Seaweed">
                 <i class="fas fa-clock text-lg"></i>
             </div>
         </div>
     </div>
     
-    <div class="bg-white p-6 rounded-2xl shadow-sm border border-alabaster-grey border-l-4 border-l-yale-blue">
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-AlabasterGrey border-l-4 border-l-YaleBlue">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm text-stormy-teal font-medium">Numero de pacientes</p>
-                <p class="text-2xl font-black text-yale-blue">{{ nro_pacientes }}</p>
+                <p class="text-sm text-StormyTeal font-medium">Numero de pacientes</p>
+                <p class="text-2xl font-black text-YaleBlue">{{ nro_pacientes }}</p>
             </div>
-            <div class="bg-alabaster-grey p-3 rounded-lg text-yale-blue">
+            <div class="bg-AlabasterGrey p-3 rounded-lg text-YaleBlue">
                 <i class="fas fa-user-plus text-lg"></i>
             </div>
         </div>
     </div>
 </div>
 
-<div class="bg-white rounded-2xl shadow-sm border border-alabaster-grey overflow-hidden">
-    <div class="p-6 flex items-center justify-between border-b border-alabaster-grey/50">
-        <h2 class="font-bold text-yale-blue text-lg">Próximos Pacientes</h2>
+<div class="bg-white rounded-2xl shadow-sm border border-AlabasterGrey overflow-hidden">
+    <div class="p-6 flex items-center justify-between border-b border-AlabasterGrey/50">
+        <h2 class="font-bold text-YaleBlue text-lg">Próximos Pacientes</h2>
     </div>
 
     <div class="overflow-x-auto">
         <table class="w-full">
             <thead>
-                <tr class="bg-alabaster-grey/30">
-                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Paciente</th>
-                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Motivo Consulta</th>
-                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Hora</th>
-                    <th class="px-6 py-4 text-left text-xs font-bold text-stormy-teal uppercase tracking-wider">Estado</th>
+                <tr class="bg-AlabasterGrey/30">
+                    <th class="px-6 py-4 text-left text-xs font-bold text-YaleBlue uppercase tracking-wider">Paciente</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-YaleBlue uppercase tracking-wider">Motivo Consulta</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-YaleBlue uppercase tracking-wider">Hora</th>
+                    <th class="px-6 py-4 text-left text-xs font-bold text-YaleBlue uppercase tracking-wider">Estado</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-alabaster-grey/50">
+            <tbody class="divide-y divide-AlabasterGrey/50">
                 {% if consultas_restantes %}
                     {% for consulta in consultas_restantes %}
-                        <tr class="hover:bg-alabaster-grey/20 transition-colors group">
+                        <tr class="hover:bg-AlabasterGrey/20 transition-colors group">
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-muted-teal/40 text-yale-blue flex items-center justify-center text-xs font-bold">
+                                    <div class="w-8 h-8 rounded-full bg-MutedTeal/40 text-YaleBlue flex items-center justify-center text-xs font-bold">
                                         {{ consulta.paciente.nombre|first }}{{ consulta.paciente.apPaterno|first }}
                                     </div>
-                                    <span class="text-sm font-semibold text-yale-blue">{{ consulta.paciente.getNombre_completo }}</span>
+                                    <span class="text-sm font-semibold text-YaleBlue">{{ consulta.paciente.getNombre_completo }}</span>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 text-sm text-stormy-teal">{{ consulta.motivo|default:'Control' }}</td>
-                            <td class="px-6 py-4 text-sm font-mono font-bold text-yale-blue">{{ consulta.hora|time:'H:i' }}</td>
+                            <td class="px-6 py-4 text-sm text-StormyTeal">{{ consulta.motivo|default:'Control' }}</td>
+                            <td class="px-6 py-4 text-sm font-mono font-bold text-YaleBlue">{{ consulta.hora|time:'H:i' }}</td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-muted-teal/30 text-seaweed border border-seaweed/20">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-MutedTeal/30 text-Seaweed border border-Seaweed/20">
                                     {{ consulta.estado }}
                                 </span>
                             </td>
@@ -68,7 +68,7 @@
                     {% endfor %}
                 {% else %}
                     <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-sm text-stormy-teal">
+                        <td colspan="5" class="px-6 py-8 text-center text-sm text-StormyTeal">
                             No quedan consultas para el resto del día.
                         </td>
                     </tr>

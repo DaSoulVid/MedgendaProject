@@ -34,8 +34,6 @@ def index(request):
 # Vista Dashboard
 @login_required
 def dashboard(request):
-    template = 'agenda/dashboard.html'
-
     fecha_hoy = date.today()
     hora_actual = datetime.now().time()
     consultas_hoy = Consulta.objects.filter(medico=request.user.perfil_medico, fecha=fecha_hoy)
@@ -54,7 +52,7 @@ def dashboard(request):
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request),
         }
-    return render(request, template, context)
+    return render(request, 'agenda/dashboard.html', context)
 
 # Vista Calendario
 @login_required
