@@ -84,10 +84,15 @@
                                 {{ slot.consulta.motivo }}
                             </td>
                             <td class="px-6 py-4 text-right text-sm">
-                                <div class="flex justify-end gap-3">
+                                <div class="flex justify-end gap-3 items-center">
                                     <a href="#" class="text-StormyTeal hover:text-YaleBlue title='Ver Ficha'"><i class="fas fa-eye"></i></a>
                                     <a href="{% url 'editar_consulta' slot.consulta.pk %}" class="text-StormyTeal hover:text-YaleBlue title='Editar'"><i class="fas fa-edit"></i></a>
-                                    <a href="#" class="text-red-600 hover:text-red-800 title='Cancelar'"><i class="fas fa-times-circle"></i></a>
+                                    <form method="post" action="{% url 'eliminar_consulta' slot.consulta.pk %}" class="inline-block" onsubmit="return confirm('¿Está seguro de que desea eliminar esta consulta? Esta acción no se puede deshacer.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-red-600 hover:text-red-800 title='Eliminar'">
+                                            <i class="fas fa-times-circle"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

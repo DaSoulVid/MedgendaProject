@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -195,6 +195,7 @@ def pacientes(request):
         }
     return render(request, template, context)
 
+@login_required
 def editar_consulta(request, consulta_id):
     consulta = Consulta.objects.filter(pk=consulta_id, medico=request.user.perfil_medico).first()
     if not consulta:
@@ -235,6 +236,23 @@ def editar_consulta(request, consulta_id):
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     })
+
+
+@login_required
+def eliminar_consulta(request, consulta_id):
+    consulta = Consulta.objects.filter(pk=consulta_id, medico=request.user.perfil_medico).first()
+    if not consulta:
+        messages.error(request, 'Consulta no encontrada o sin permisos.')
+        return redirect('calendario')
+
+    if request.method == 'POST':
+        fecha = consulta.fecha
+        consulta.delete()
+        messages.success(request, 'Consulta eliminada correctamente.')
+        return redirect(f"{reverse('calendario')}?fecha={fecha}")
+
+    messages.error(request, 'Solicitud de eliminación inválida.')
+    return redirect('calendario')
 
 
 def base_sidebar(request):

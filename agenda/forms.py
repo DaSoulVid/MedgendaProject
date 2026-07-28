@@ -146,11 +146,9 @@ class ConsultaEditForm(forms.ModelForm):
         hora_inicio = 9
         hora_fin = 14
         minuto = 0
-        while True:
+        while hora_inicio < hora_fin or (hora_inicio == hora_fin and minuto == 0):
             valor = f"{hora_inicio:02d}:{minuto:02d}"
             intervalos.append((valor, valor))
-            if hora_inicio == hora_fin and minuto == 15:
-                break
             minuto += 15
             if minuto == 60:
                 minuto = 0
