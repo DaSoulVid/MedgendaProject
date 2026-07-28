@@ -1,23 +1,33 @@
 from django import forms
 from .models import Consulta, Paciente
 
+# Estilo de formulario base compartido por casi todos los campos.
+# Se usa para evitar repetir la misma 'class' en cada widget.
+BASE_WIDGET_ATTRS = {
+    'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'
+}
+
+# Construye los atributos de un widget a partir del estilo base.
+# Permite agregar o sobrescribir valores usando el diccionario 'extra'.
+def build_widget_attrs(extra=None):
+    attrs = dict(BASE_WIDGET_ATTRS)
+    if extra:
+        attrs.update(extra)
+    return attrs
 
 class ConsultaForm(forms.ModelForm):
     paciente = forms.ModelChoiceField(
         queryset=Paciente.objects.all(),
         label='Paciente',
-        widget=forms.Select(attrs={
-            'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'
-        })
+        widget=forms.Select(attrs=build_widget_attrs())
     )
     motivo = forms.CharField(
         required=False,
         label='Motivo de Consulta',
-        widget=forms.Textarea(attrs={
-            'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10',
+        widget=forms.Textarea(attrs=build_widget_attrs({
             'rows': 4,
             'placeholder': 'Ej: Control de rutina, seguimiento de tratamiento, etc.'
-        })
+        }))
     )
 
     class Meta:
@@ -28,16 +38,14 @@ class ConsultaForm(forms.ModelForm):
 class PacienteForm(forms.ModelForm):
     run = forms.CharField(
         label='RUT',
-        widget=forms.TextInput(attrs={
-            'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10',
+        widget=forms.TextInput(attrs=build_widget_attrs({
             'placeholder': '12345678-9'
-        })
+        }))
     )
     fecha_nacimiento = forms.DateField(
-        widget=forms.DateInput(attrs={
-            'type': 'date',
-            'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'
-        }),
+        widget=forms.DateInput(attrs=build_widget_attrs({
+            'type': 'date'
+        })),
         label='Fecha de nacimiento'
     )
 
@@ -45,10 +53,10 @@ class PacienteForm(forms.ModelForm):
         model = Paciente
         fields = ['run', 'nombre', 'apPaterno', 'apMaterno', 'fecha_nacimiento', 'telefono']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'}),
-            'apPaterno': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'}),
-            'apMaterno': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'}),
-            'telefono': forms.TextInput(attrs={'class': 'w-full rounded-xl border border-AlabasterGrey px-4 py-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10'}),
+            'nombre': forms.TextInput(attrs=build_widget_attrs()),
+            'apPaterno': forms.TextInput(attrs=build_widget_attrs()),
+            'apMaterno': forms.TextInput(attrs=build_widget_attrs()),
+            'telefono': forms.TextInput(attrs=build_widget_attrs()),
         }
 
 	# Validaciones y separacion del RUN en rut y dv
