@@ -18,13 +18,20 @@
         </a>
     </div>
     
-    <form method="GET" class="flex gap-2">
+    <div class="flex flex-wrap justify-center gap-2">
+        <form method="GET" class="flex gap-2">
         <input type="date" name="fecha" value="{{ fecha_actual|date:'Y-m-d' }}" 
                class="text-sm border border-AlabasterGrey rounded-lg px-4 py-2 focus:ring-2 focus:ring-StormyTeal outline-none text-YaleBlue">
         <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
             Ir
         </button>
-    </form>
+        </form>
+        <a href="{% url 'descargar_consultas_excel' %}?fecha={{ fecha_actual|date:'Y-m-d' }}"
+           class="inline-flex items-center gap-2 bg-Seaweed hover:bg-StormyTeal text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+            <i class="fas fa-file-excel"></i>
+            Descargar Excel
+        </a>
+    </div>
 </div>
 
 {% if messages %}

@@ -1,9 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from datetime import datetime, date, timedelta
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, Side
 from .models import Consulta, Medico, Usuario, Paciente
 from .forms import ConsultaForm, PacienteForm, ConsultaEditForm
 from .utils import BaseFunctions as base_f
@@ -101,6 +105,72 @@ def calendario(request):
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
     }
     return render(request, 'agenda/calendario.html', context)
+
+
+@login_required
+def descargar_consultas_excel(request):
+    fecha_str = request.GET.get('fecha', datetime.today().strftime('%Y-%m-%d'))
+    try:
+        fecha_seleccionada = datetime.strptime(fecha_str, '%Y-%m-%d').date()
+    except ValueError:
+        fecha_seleccionada = date.today()
+
+    consultas = Consulta.objects.filter(
+        medico=request.user.perfil_medico,
+        fecha=fecha_seleccionada,
+    ).select_related('paciente').order_by('hora')
+
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = 'Consultas'
+    titulo = fecha_seleccionada.strftime('%d/%m/%Y')
+    hoja.merge_cells('A1:C1')
+    hoja['A1'] = titulo
+    hoja.append([])
+    hoja.append(['Nombre paciente', 'RUT', 'Hora'])
+
+    for consulta in consultas:
+        hoja.append([
+            consulta.paciente.getNombre_completo(),
+            consulta.paciente.getRun(),
+            consulta.hora.strftime('%H:%M'),
+        ])
+
+    borde_negro = Side(style='thin', color='000000')
+    borde_celda = Border(
+        left=borde_negro,
+        right=borde_negro,
+        top=borde_negro,
+        bottom=borde_negro,
+    )
+    titulo_style = hoja['A1']
+    titulo_style.font = Font(bold=True)
+    titulo_style.alignment = Alignment(horizontal='center', vertical='center')
+    encabezados = hoja[3]
+    for celda in encabezados:
+        celda.font = Font(bold=True)
+        celda.alignment = Alignment(horizontal='center', vertical='center')
+
+    for fila in hoja.iter_rows(min_row=1, max_row=hoja.max_row, min_col=1, max_col=3):
+        for celda in fila:
+            if celda.row != 2:
+                celda.border = borde_celda
+
+    hoja.column_dimensions['A'].width = 32
+    hoja.column_dimensions['B'].width = 16
+    hoja.column_dimensions['C'].width = 12
+
+    archivo = BytesIO()
+    libro.save(archivo)
+    archivo.seek(0)
+    response = HttpResponse(
+        archivo.getvalue(),
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="consultas_{fecha_seleccionada.strftime("%Y-%m-%d")}.xlsx"'
+    )
+    return response
 
 # Vista para crear consulta desde calendario
 @login_required

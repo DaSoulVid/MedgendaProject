@@ -11,6 +11,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('calendario/', views.calendario, name='calendario'),
+    path('calendario/descargar-excel/', views.descargar_consultas_excel, name='descargar_consultas_excel'),
     path('calendario/agendar/', views.crear_consulta, name='crear_consulta'),
     path('calendario/consulta/<int:consulta_id>/editar/', views.editar_consulta, name='editar_consulta'),
     path('calendario/consulta/<int:consulta_id>/eliminar/', views.eliminar_consulta, name='eliminar_consulta'),
