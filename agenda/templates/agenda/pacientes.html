@@ -19,6 +19,8 @@
                     <th class="px-6 py-4 text-left">RUN</th>
                     <th class="px-6 py-4 text-left">Edad actual</th>
                     <th class="px-6 py-4 text-left">Teléfono</th>
+                    <th class="px-6 py-4 text-left">Última consulta</th>
+                    <th class="px-6 py-4 text-left">Siguiente consulta</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-AlabasterGrey">
@@ -28,10 +30,24 @@
                     <td class="px-6 py-4 text-sm text-StormyTeal">{{ paciente.run }}</td>
                     <td class="px-6 py-4 text-sm text-YaleBlue">{{ paciente.edad }}</td>
                     <td class="px-6 py-4 text-sm text-StormyTeal">{{ paciente.telefono }}</td>
+                    <td class="px-6 py-4 text-sm text-StormyTeal">
+                        {% if paciente.ultima_consulta %}
+                            {{ paciente.ultima_consulta.fecha|date:'d/m/Y' }} - {{ paciente.ultima_consulta.hora|time:'H:i' }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-StormyTeal">
+                        {% if paciente.siguiente_consulta %}
+                            {{ paciente.siguiente_consulta.fecha|date:'d/m/Y' }} - {{ paciente.siguiente_consulta.hora|time:'H:i' }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4" class="px-6 py-8 text-center text-sm text-StormyTeal">Usted no tiene pacientes asignados.</td>
+                    <td colspan="6" class="px-6 py-8 text-center text-sm text-StormyTeal">Usted no tiene pacientes asignados.</td>
                 </tr>
                 {% endfor %}
             </tbody>

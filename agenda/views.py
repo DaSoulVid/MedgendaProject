@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
+from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -257,8 +258,10 @@ def crear_paciente(request):
 @login_required
 def pacientes(request):
     # Listar solo los pacientes asociados al médico actual, ordenados por apellido paterno.
-    pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=request.user.perfil_medico).distinct().order_by('apPaterno')
+    medico = request.user.perfil_medico
+    pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=medico).distinct().order_by('apPaterno')
     hoy = date.today()
+    hora_actual = datetime.now().time()
 
     pacientes = [
         {
@@ -266,6 +269,18 @@ def pacientes(request):
             'run': paciente.getRun(),
             'edad': paciente.get_age_display(hoy),
             'telefono': paciente.telefono or '-',
+            'ultima_consulta': Consulta.objects.filter(
+                medico=medico,
+                paciente=paciente,
+            ).filter(
+                Q(fecha__lt=hoy) | Q(fecha=hoy, hora__lte=hora_actual)
+            ).order_by('-fecha', '-hora').first(),
+            'siguiente_consulta': Consulta.objects.filter(
+                medico=medico,
+                paciente=paciente,
+            ).filter(
+                Q(fecha__gt=hoy) | Q(fecha=hoy, hora__gt=hora_actual)
+            ).order_by('fecha', 'hora').first(),
         }
         for paciente in pacientes_medico
     ]
