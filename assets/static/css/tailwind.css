@@ -540,12 +540,6 @@
   .border-Seaweed {
     border-color: var(--color-Seaweed);
   }
-  .border-Seaweed\/20 {
-    border-color: color-mix(in srgb, #49a078 20%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-Seaweed) 20%, transparent);
-    }
-  }
   .border-StormyTeal {
     border-color: var(--color-StormyTeal);
   }
