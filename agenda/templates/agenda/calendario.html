@@ -67,8 +67,19 @@
                                 {{ slot.hora }}
                             </td>
                             <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-MutedTeal/40 text-StormyTeal border border-StormyTeal/20">
-                                    {{slot.consulta.estado}}
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold
+                                    {% if slot.consulta.estado == 'PROGRAMADA' %}
+                                        bg-LightBlue/60 text-YaleBlue border border-LightBlue
+                                    {% elif slot.consulta.estado == 'REALIZADA' %}
+                                        bg-MutedTeal/40 text-StormyTeal border border-StormyTeal/20
+                                    {% elif slot.consulta.estado == 'NO_ASISTIO' %}
+                                        bg-Coral/30 text-red-800 border border-Coral/50
+                                    {% elif slot.consulta.estado == 'CANCELADA' %}
+                                        bg-LightGrey text-gray-700 border border-gray-300
+                                    {% elif slot.consulta.estado == 'NO_LLAMAR' %}
+                                        bg-LightYellow/70 text-yellow-800 border border-LightYellow
+                                    {% endif %}">
+                                    {{ slot.consulta.get_estado_display|upper }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">
