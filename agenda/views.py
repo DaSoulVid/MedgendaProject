@@ -124,16 +124,16 @@ def descargar_consultas_excel(request):
     libro = Workbook()
     hoja = libro.active
     hoja.title = 'Consultas'
-    titulo = fecha_seleccionada.strftime('%d/%m/%Y')
-    hoja.merge_cells('A1:C1')
+    ## TODO: Cambiar el texto del titulo a nombre completo del medico apenas se registre otro medico en la base de datos.
+    titulo = "Dra. Lina Sanchez " + fecha_seleccionada.strftime('%d/%m/%Y')
+    hoja.merge_cells('A1:B1')
     hoja['A1'] = titulo
     hoja.append([])
-    hoja.append(['Nombre paciente', 'RUT', 'Hora'])
+    hoja.append(['Nombre paciente', 'Hora'])
 
     for consulta in consultas:
         hoja.append([
             consulta.paciente.getNombre_completo(),
-            consulta.paciente.getRun(),
             consulta.hora.strftime('%H:%M'),
         ])
 
@@ -152,14 +152,13 @@ def descargar_consultas_excel(request):
         celda.font = Font(bold=True)
         celda.alignment = Alignment(horizontal='center', vertical='center')
 
-    for fila in hoja.iter_rows(min_row=1, max_row=hoja.max_row, min_col=1, max_col=3):
+    for fila in hoja.iter_rows(min_row=1, max_row=hoja.max_row, min_col=1, max_col=2):
         for celda in fila:
             if celda.row != 2:
                 celda.border = borde_celda
 
     hoja.column_dimensions['A'].width = 32
-    hoja.column_dimensions['B'].width = 16
-    hoja.column_dimensions['C'].width = 12
+    hoja.column_dimensions['B'].width = 12
 
     archivo = BytesIO()
     libro.save(archivo)
