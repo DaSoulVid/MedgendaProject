@@ -57,7 +57,19 @@
                     <i class="fas fa-user-plus"></i> Nuevo paciente
                 </a>
             </div>
-            {{ form.paciente }}
+                 <div class="relative">
+                     <label for="patientSearch" class="sr-only">Buscar paciente por nombre completo</label>
+                     <input id="patientSearch" type="search" placeholder="Escriba el nombre del paciente..." autocomplete="off" required
+                         class="w-full rounded-xl border border-AlabasterGrey px-4 py-3 mb-3 focus:ring-2 focus:ring-StormyTeal focus:border-StormyTeal outline-none text-YaleBlue bg-AlabasterGrey/10">
+                     <div id="patientOptions" class="hidden absolute z-10 top-full left-0 right-0 max-h-60 overflow-y-auto -mt-3 bg-white border border-AlabasterGrey rounded-xl shadow-lg">
+                         {% for paciente in form.paciente.field.queryset %}
+                         <button type="button" class="patient-option block w-full px-4 py-3 text-left text-sm text-YaleBlue hover:bg-MutedTeal/20" data-patient-id="{{ paciente.pk }}">
+                             {{ paciente.getNombre_completo }}
+                         </button>
+                         {% endfor %}
+                     </div>
+                 </div>
+                 <div class="hidden">{{ form.paciente }}</div>
             {% if form.paciente.errors %}
             <p class="text-sm text-red-600 mt-2">{{ form.paciente.errors }}</p>
             {% endif %}
