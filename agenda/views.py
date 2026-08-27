@@ -353,6 +353,23 @@ def eliminar_consulta(request, consulta_id):
     return redirect('calendario')
 
 
+@login_required
+def marcar_consulta_realizada(request, consulta_id):
+    consulta = Consulta.objects.filter(pk=consulta_id, medico=request.user.perfil_medico).first()
+    if not consulta:
+        messages.error(request, 'Consulta no encontrada o sin permisos.')
+        return redirect('calendario')
+
+    if request.method == 'POST' and consulta.estado == 'PROGRAMADA':
+        consulta.estado = 'REALIZADA'
+        consulta.save(update_fields=['estado'])
+        messages.success(request, 'Consulta marcada como realizada.')
+        return redirect(f"{reverse('calendario')}?fecha={consulta.fecha}")
+
+    messages.error(request, 'La consulta no se puede marcar como realizada.')
+    return redirect(f"{reverse('calendario')}?fecha={consulta.fecha}")
+
+
 def base_sidebar(request):
 
     return render(request, 'agenda/base_sidebar.html')

@@ -15,6 +15,7 @@ urlpatterns = [
     path('calendario/agendar/', views.crear_consulta, name='crear_consulta'),
     path('calendario/consulta/<int:consulta_id>/editar/', views.editar_consulta, name='editar_consulta'),
     path('calendario/consulta/<int:consulta_id>/eliminar/', views.eliminar_consulta, name='eliminar_consulta'),
+    path('calendario/consulta/<int:consulta_id>/realizada/', views.marcar_consulta_realizada, name='marcar_consulta_realizada'),
     path('calendario/nuevo-paciente/', views.crear_paciente, name='crear_paciente'),
     path('pacientes/', views.pacientes, name='pacientes'),
     path('logout/', LogoutView.as_view(next_page='login'), name='logout'),

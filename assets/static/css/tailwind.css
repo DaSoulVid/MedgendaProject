@@ -948,6 +948,9 @@
     .hover\:bg-YaleBlue:hover {
       background-color: var(--color-YaleBlue);
     }
+    .hover\:text-StormyTeal:hover {
+      color: var(--color-StormyTeal);
+    }
     .hover\:text-YaleBlue:hover {
       color: var(--color-YaleBlue);
     }
