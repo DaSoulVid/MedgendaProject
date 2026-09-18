@@ -26,7 +26,7 @@
             <tbody class="bg-white divide-y divide-AlabasterGrey">
                 {% for paciente in pacientes %}
                 <tr class="hover:bg-MutedTeal/20 transition-colors">
-                    <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">{{ paciente.nombre_completo }}</td>
+                    <td class="px-6 py-4 text-sm font-semibold text-YaleBlue">{{ paciente.nombre_completo|upper }}</td>
                     <td class="px-6 py-4 text-sm text-StormyTeal">{{ paciente.run }}</td>
                     <td class="px-6 py-4 text-sm text-YaleBlue">{{ paciente.edad }}</td>
                     <td class="px-6 py-4 text-sm text-StormyTeal">{{ paciente.telefono }}</td>

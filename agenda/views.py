@@ -129,12 +129,12 @@ def descargar_consultas_excel(request):
     hoja.merge_cells('A1:B1')
     hoja['A1'] = titulo
     hoja.append([])
-    hoja.append(['Nombre paciente', 'Hora'])
+    hoja.append(['Hora', 'Nombre Paciente'])
 
     for consulta in consultas:
         hoja.append([
-            consulta.paciente.getNombre_completo(),
             consulta.hora.strftime('%H:%M'),
+            consulta.paciente.getNombre_completo().upper(),
         ])
 
     borde_negro = Side(style='thin', color='000000')
@@ -157,8 +157,8 @@ def descargar_consultas_excel(request):
             if celda.row != 2:
                 celda.border = borde_celda
 
-    hoja.column_dimensions['A'].width = 32
-    hoja.column_dimensions['B'].width = 12
+    hoja.column_dimensions['A'].width = 12
+    hoja.column_dimensions['B'].width = 32
 
     archivo = BytesIO()
     libro.save(archivo)

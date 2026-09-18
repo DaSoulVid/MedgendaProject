@@ -54,7 +54,7 @@
                                     <div class="w-8 h-8 rounded-full bg-MutedTeal/40 text-YaleBlue flex items-center justify-center text-xs font-bold">
                                         {{ consulta.paciente.nombre|first }}{{ consulta.paciente.apPaterno|first }}
                                     </div>
-                                    <span class="text-sm font-semibold text-YaleBlue">{{ consulta.paciente.getNombre_completo }}</span>
+                                    <span class="text-sm font-semibold text-YaleBlue">{{ consulta.paciente.getNombre_completo|upper }}</span>
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-sm text-StormyTeal">{{ consulta.motivo|default:'Control' }}</td>

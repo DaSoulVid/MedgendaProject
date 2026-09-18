@@ -64,7 +64,7 @@
                      <div id="patientOptions" class="hidden absolute z-10 top-full left-0 right-0 max-h-60 overflow-y-auto -mt-3 bg-white border border-AlabasterGrey rounded-xl shadow-lg">
                          {% for paciente in form.paciente.field.queryset %}
                          <button type="button" class="patient-option block w-full px-4 py-3 text-left text-sm text-YaleBlue hover:bg-MutedTeal/20" data-patient-id="{{ paciente.pk }}">
-                             {{ paciente.getNombre_completo }}
+                             {{ paciente.getNombre_completo|upper }}
                          </button>
                          {% endfor %}
                      </div>
