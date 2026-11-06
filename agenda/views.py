@@ -10,7 +10,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, Side
 from .models import Consulta, Medico, Usuario, Paciente
-from .forms import ConsultaForm, PacienteForm, ConsultaEditForm
+from .forms import ConsultaForm, PacienteForm, PacienteEditForm, ConsultaEditForm
 from .utils import BaseFunctions as base_f
 
 
@@ -243,6 +243,7 @@ def crear_paciente(request):
         'form': form,
         'fecha': fecha,
         'hora': hora,
+        'editar': False,
         'previous_url': previous_url,
         'next_url': next_url,
         'especialidad': base_f.getEspecialidad_medico(request),
@@ -252,6 +253,35 @@ def crear_paciente(request):
     return render(request, 'agenda/paciente_form.html', context)
 
 
+@login_required
+def editar_paciente(request, paciente_id):
+    medico = request.user.perfil_medico
+    paciente = Paciente.objects.filter(
+        pk=paciente_id,
+        consultas_paciente__medico=medico,
+    ).distinct().first()
+    if not paciente:
+        messages.error(request, 'Paciente no encontrado o sin permisos.')
+        return redirect('pacientes')
+
+    if request.method == 'POST':
+        form = PacienteEditForm(request.POST, instance=paciente)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Paciente actualizado correctamente.')
+            return redirect('pacientes')
+    else:
+        form = PacienteEditForm(instance=paciente)
+
+    return render(request, 'agenda/paciente_form.html', {
+        'form': form,
+        'editar': True,
+        'previous_url': reverse('pacientes'),
+        'especialidad': base_f.getEspecialidad_medico(request),
+        'tiene_foto_perfil': base_f.hasFoto_perfil(request),
+    })
+
+
 
 # Vista Listado de pacientes
 @login_required
@@ -259,11 +289,33 @@ def pacientes(request):
     # Listar solo los pacientes asociados al médico actual, ordenados por apellido paterno.
     medico = request.user.perfil_medico
     pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=medico).distinct().order_by('apPaterno')
+    busqueda = request.GET.get('q', '').strip()
+    filtro_proxima = request.GET.get('proxima', '').strip()
+
+    if busqueda:
+        criterios = Q()
+        for termino in busqueda.split():
+            criterios &= (
+                Q(nombre__icontains=termino)
+                | Q(apPaterno__icontains=termino)
+                | Q(apMaterno__icontains=termino)
+                | Q(rut__icontains=termino)
+                | Q(dv__icontains=termino)
+            )
+        run_normalizado = busqueda.replace('.', '').replace(' ', '').upper()
+        if '-' in run_normalizado:
+            run, dv = run_normalizado.rsplit('-', 1)
+            criterios |= Q(rut__icontains=run, dv__iexact=dv)
+        elif len(run_normalizado) >= 8 and run_normalizado[:-1].isdigit():
+            criterios |= Q(rut__icontains=run_normalizado[:-1], dv__iexact=run_normalizado[-1])
+        pacientes_medico = pacientes_medico.filter(criterios)
+
     hoy = date.today()
     hora_actual = datetime.now().time()
 
     pacientes = [
         {
+            'id': paciente.pk,
             'nombre_completo': paciente.getNombre_completo(),
             'run': paciente.getRun(),
             'edad': paciente.get_age_display(hoy),
@@ -284,9 +336,16 @@ def pacientes(request):
         for paciente in pacientes_medico
     ]
 
+    if filtro_proxima == 'si':
+        pacientes = [paciente for paciente in pacientes if paciente['siguiente_consulta']]
+    elif filtro_proxima == 'no':
+        pacientes = [paciente for paciente in pacientes if not paciente['siguiente_consulta']]
+
     template = 'agenda/pacientes.html'
     context = {
         'pacientes': pacientes,
+        'busqueda': busqueda,
+        'filtro_proxima': filtro_proxima,
         'especialidad': base_f.getEspecialidad_medico(request),
         'tiene_foto_perfil': base_f.hasFoto_perfil(request)
         }

@@ -110,6 +110,36 @@ class PacienteForm(forms.ModelForm):
         return instance
 
 
+class PacienteEditForm(forms.ModelForm):
+    run = forms.CharField(
+        label='RUT',
+        required=False,
+        disabled=True,
+        widget=forms.TextInput(attrs=build_widget_attrs())
+    )
+    fecha_nacimiento = forms.DateField(
+        widget=forms.DateInput(attrs=build_widget_attrs({
+            'type': 'date'
+        })),
+        label='Fecha de nacimiento'
+    )
+
+    class Meta:
+        model = Paciente
+        fields = ['nombre', 'apPaterno', 'apMaterno', 'fecha_nacimiento', 'telefono']
+        widgets = {
+            'nombre': forms.TextInput(attrs=build_widget_attrs()),
+            'apPaterno': forms.TextInput(attrs=build_widget_attrs()),
+            'apMaterno': forms.TextInput(attrs=build_widget_attrs()),
+            'telefono': forms.TextInput(attrs=build_widget_attrs()),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields['run'].initial = self.instance.getRun()
+
+
 class ConsultaEditForm(forms.ModelForm):
     fecha = forms.DateField(
         widget=forms.DateInput(attrs=build_widget_attrs({

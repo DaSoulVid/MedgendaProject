@@ -1,7 +1,7 @@
 {% extends 'agenda/base.html' %}
 
-{% block title %}Nuevo Paciente{% endblock %}
-{% block header_title %}Agregar Nuevo Paciente{% endblock %}
+{% block title %}{% if editar %}Editar Paciente{% else %}Nuevo Paciente{% endif %}{% endblock %}
+{% block header_title %}{% if editar %}Editar Paciente{% else %}Agregar Nuevo Paciente{% endif %}{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-AlabasterGrey p-8">
@@ -66,7 +66,7 @@
                 <i class="fas fa-chevron-left mr-2"></i> Volver
             </a>
             <button type="submit" class="bg-StormyTeal hover:bg-YaleBlue text-white px-6 py-3 rounded-xl font-bold transition-colors">
-                Guardar paciente
+                {% if editar %} <i class="fas fa-pen" aria-hidden="true"></i> Guardar cambios{% else %} <i class="fas fa-user-plus" aria-hidden="true"></i> Guardar paciente{% endif %}
             </button>
         </div>
     </form>

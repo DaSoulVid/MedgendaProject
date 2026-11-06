@@ -4,13 +4,62 @@
 {% block header_title %}Pacientes{% endblock %}
 
 {% block content %}
+{% if messages %}
+<div class="space-y-3 mb-6">
+    {% for message in messages %}
+    <div class="rounded-2xl p-4 text-sm border {% if message.tags == 'success' %}bg-Seaweed/10 border-Seaweed text-Seaweed{% else %}bg-red-50 border-red-200 text-red-700{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 <div class="bg-white rounded-2xl shadow-sm border border-AlabasterGrey overflow-hidden">
     <div class="p-6 border-b border-AlabasterGrey/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h2 class="font-bold text-YaleBlue text-lg">Listado de Pacientes</h2>
-        <a href="{% url 'crear_paciente' %}" class="inline-flex items-center gap-2 bg-Seaweed hover:bg-StormyTeal text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+        <h2 class="shrink-0 font-bold text-YaleBlue text-lg sm:self-center">Listado de Pacientes</h2>
+        <div class="w-3/5 sm:w-1/3 sm:max-w-xs sm:flex-none">
+            <label for="busqueda-pacientes" class="block text-xs font-semibold text-YaleBlue mb-1">Buscar paciente</label>
+            <div class="flex items-center gap-2">
+                
+                <input id="busqueda-pacientes" form="filtro-pacientes" type="search" name="q" value="{{ busqueda }}" placeholder="Nombre o RUN"
+                    class="min-w-0 flex-1 rounded-lg border border-AlabasterGrey px-3 py-2 text-sm text-YaleBlue focus:border-Seaweed focus:outline-none focus:ring-2 focus:ring-Seaweed/20">
+                <button type="submit" form="filtro-pacientes" aria-label="Buscar pacientes" title="Buscar pacientes"
+                    class="shrink-0 rounded text-StormyTeal hover:text-Seaweed focus:outline-none focus:ring-2 focus:ring-Seaweed/30">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                </button>
+            </div>
+            
+        </div>
+        <a href="{% url 'crear_paciente' %}" class="self-start sm:self-auto sm:ml-auto inline-flex items-center gap-2 bg-Seaweed hover:bg-StormyTeal text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm">
             <i class="fas fa-user-plus"></i> Agregar paciente
         </a>
     </div>
+    <form id="filtro-pacientes" method="get" class="p-4 border-b border-AlabasterGrey/50 flex flex-row lg:flex-col lg:items-start gap-3">
+        <fieldset class="flex-1">
+            <legend class="block text-xs font-semibold text-YaleBlue mb-2">Próxima consulta</legend>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <label class="inline-flex items-center gap-2 text-sm text-YaleBlue">
+                    <input type="radio" name="proxima" value="" {% if not filtro_proxima %}checked{% endif %} class="accent-Seaweed">
+                    Todos
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-YaleBlue">
+                    <input type="radio" name="proxima" value="si" {% if filtro_proxima == 'si' %}checked{% endif %} class="accent-Seaweed">
+                    Con próxima consulta
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-YaleBlue">
+                    <input type="radio" name="proxima" value="no" {% if filtro_proxima == 'no' %}checked{% endif %} class="accent-Seaweed">
+                    Sin próxima consulta
+                </label>
+            </div>
+        </fieldset>
+        <div class="flex gap-2">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-YaleBlue hover:bg-StormyTeal text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                <i class="fas fa-filter" aria-hidden="true"></i> Filtrar
+            </button>
+            {% if busqueda or filtro_proxima %}
+            <a href="{% url 'pacientes' %}" class="inline-flex items-center justify-center border border-AlabasterGrey hover:bg-MutedTeal/20 text-YaleBlue px-4 py-2 rounded-lg text-sm font-semibold transition-colors">Limpiar</a>
+            {% endif %}
+        </div>
+    </form>
     <div class="overflow-x-auto">
         <table class="w-full border-collapse">
             <thead>
@@ -21,6 +70,7 @@
                     <th class="px-6 py-4 text-left">Teléfono</th>
                     <th class="px-6 py-4 text-left">Última consulta</th>
                     <th class="px-6 py-4 text-left">Siguiente consulta</th>
+                    <th class="px-6 py-4 text-left">Acciones</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-AlabasterGrey">
@@ -44,10 +94,21 @@
                             -
                         {% endif %}
                     </td>
+                    <td class="px-6 py-4 text-sm">
+                        <a href="{% url 'editar_paciente' paciente.id %}" class="inline-flex items-center gap-2 text-YaleBlue hover:text-Seaweed font-semibold" aria-label="Editar datos de {{ paciente.nombre_completo }}">
+                            <i class="fas fa-pen" aria-hidden="true"></i> Editar
+                        </a>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="px-6 py-8 text-center text-sm text-StormyTeal">Usted no tiene pacientes asignados.</td>
+                    <td colspan="7" class="px-6 py-8 text-center text-sm text-StormyTeal">
+                        {% if busqueda or filtro_proxima %}
+                            No se encontraron pacientes con los filtros seleccionados.
+                        {% else %}
+                            Usted no tiene pacientes asignados.
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

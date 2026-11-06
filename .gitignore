@@ -1,9 +1,17 @@
+# Secrets
 .env
 GEMINI.md
-/.django_tailwind_cli/tailwindcss-windows-x64-4.2.2.exe
-/.django_tailwind_cli/tailwindcss-windows-x64-4.2.4.exe
-/.django_tailwind_cli/tailwindcss-windows-x64-4.3.1.exe
-/.django_tailwind_cli/tailwindcss-windows-x64-4.3.2.exe
-/.django_tailwind_cli/tailwindcss-windows-x64-4.3.3.exe
+
+#Tailwind CSS
+/.django_tailwind_cli/*
+!/.django_tailwind_cli/source.css
+
+#Local DB
 db.sqlite3
+
+# VS Code workspace settings
 .vscode
+
+#IntelliJ IDEA project files
+.idea
+/.awb/
