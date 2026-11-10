@@ -123,6 +123,7 @@ class PacientesEditTests(TestCase):
         listing_response = self.client.get(reverse('pacientes'))
 
         self.assertContains(edit_response, 'value="12345678-9"')
+        self.assertContains(edit_response, 'type="date" name="fecha_nacimiento" value="1990-01-01"')
         self.assertContains(edit_response, 'disabled')
         self.assertContains(listing_response, reverse('editar_paciente', args=[self.paciente.pk]))
 

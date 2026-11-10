@@ -44,9 +44,10 @@ class PacienteForm(forms.ModelForm):
         }))
     )
     fecha_nacimiento = forms.DateField(
-        widget=forms.DateInput(attrs=build_widget_attrs({
-            'type': 'date'
-        })),
+        widget=forms.DateInput(
+            format='%Y-%m-%d',
+            attrs=build_widget_attrs({'type': 'date'})
+        ),
         label='Fecha de nacimiento'
     )
 
@@ -118,9 +119,10 @@ class PacienteEditForm(forms.ModelForm):
         widget=forms.TextInput(attrs=build_widget_attrs())
     )
     fecha_nacimiento = forms.DateField(
-        widget=forms.DateInput(attrs=build_widget_attrs({
-            'type': 'date'
-        })),
+        widget=forms.DateInput(
+            format='%Y-%m-%d',
+            attrs=build_widget_attrs({'type': 'date'})
+        ),
         label='Fecha de nacimiento'
     )
 
