@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView
-from django.db.models import Q
+from django.core.paginator import Paginator
+from django.db.models import Q, Exists, OuterRef, Subquery
 from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -71,20 +72,12 @@ def calendario(request):
     fecha_str = request.GET.get('fecha', datetime.today().strftime('%Y-%m-%d'))
     fecha_actual = datetime.strptime(fecha_str, '%Y-%m-%d').date()
 
-    # 1. Generar todos los intervalos de 15 minutos (09:00 a 14:15)
-    hora_inicio = datetime.combine(fecha_actual, datetime.min.time()).replace(hour=9, minute=0)
-    hora_fin = datetime.combine(fecha_actual, datetime.min.time()).replace(hour=14, minute=15)
-
-	# Obtencion de los intervalos de 15 minutos
-    intervalos = []
-    hora_aux = hora_inicio
-    while hora_aux < hora_fin:
-        intervalos.append(hora_aux.time())
-        hora_aux += timedelta(minutes=15)
+	# Obtencion de los intervalos para la fecha seleccionada
+    intervalos = base_f.get_intervals_for_day(fecha_actual)
 
     # 2. Obtener las consultas reales de la base de datos para ese día
     consultas_del_dia = Consulta.objects.filter(medico=request.user.perfil_medico, fecha=fecha_actual)
-    # Creamos un diccionario {hora: consulta} para buscar rápido en O(1)
+    # Creacion de un diccionario {hora: consulta} para buscar rápido en O(1)
     consultas_dict = {c.hora: c for c in consultas_del_dia}
 
     # 3. Construir la matriz final para el template
@@ -286,11 +279,33 @@ def editar_paciente(request, paciente_id):
 # Vista Listado de pacientes
 @login_required
 def pacientes(request):
-    # Listar solo los pacientes asociados al médico actual, ordenados por apellido paterno.
     medico = request.user.perfil_medico
-    pacientes_medico = Paciente.objects.filter(consultas_paciente__medico=medico).distinct().order_by('apPaterno')
     busqueda = request.GET.get('q', '').strip()
     filtro_proxima = request.GET.get('proxima', '').strip()
+    hoy = date.today()
+    hora_actual = datetime.now().time()
+
+    consultas_medico = Consulta.objects.filter(
+        medico=medico,
+        paciente_id=OuterRef('pk'),
+    )
+    consultas_anteriores = consultas_medico.filter(
+        Q(fecha__lt=hoy) | Q(fecha=hoy, hora__lte=hora_actual)
+    ).order_by('-fecha', '-hora')
+    consultas_futuras = consultas_medico.filter(
+        Q(fecha__gt=hoy) | Q(fecha=hoy, hora__gt=hora_actual)
+    ).order_by('fecha', 'hora')
+
+    pacientes_medico = Paciente.objects.annotate(
+        tiene_consultas=Exists(consultas_medico),
+        tiene_proxima=Exists(consultas_futuras),
+        ultima_consulta_fecha=Subquery(consultas_anteriores.values('fecha')[:1]),
+        ultima_consulta_hora=Subquery(consultas_anteriores.values('hora')[:1]),
+        siguiente_consulta_fecha=Subquery(consultas_futuras.values('fecha')[:1]),
+        siguiente_consulta_hora=Subquery(consultas_futuras.values('hora')[:1]),
+    ).filter(
+        tiene_consultas=True,
+    ).order_by('apPaterno', 'apMaterno', 'nombre', 'rut')
 
     if busqueda:
         criterios = Q()
@@ -310,9 +325,12 @@ def pacientes(request):
             criterios |= Q(rut__icontains=run_normalizado[:-1], dv__iexact=run_normalizado[-1])
         pacientes_medico = pacientes_medico.filter(criterios)
 
-    hoy = date.today()
-    hora_actual = datetime.now().time()
+    if filtro_proxima == 'si':
+        pacientes_medico = pacientes_medico.filter(tiene_proxima=True)
+    elif filtro_proxima == 'no':
+        pacientes_medico = pacientes_medico.filter(tiene_proxima=False)
 
+    page_obj = Paginator(pacientes_medico, 5).get_page(request.GET.get('page'))
     pacientes = [
         {
             'id': paciente.pk,
@@ -320,30 +338,21 @@ def pacientes(request):
             'run': paciente.getRun(),
             'edad': paciente.get_age_display(hoy),
             'telefono': paciente.telefono or '-',
-            'ultima_consulta': Consulta.objects.filter(
-                medico=medico,
-                paciente=paciente,
-            ).filter(
-                Q(fecha__lt=hoy) | Q(fecha=hoy, hora__lte=hora_actual)
-            ).order_by('-fecha', '-hora').first(),
-            'siguiente_consulta': Consulta.objects.filter(
-                medico=medico,
-                paciente=paciente,
-            ).filter(
-                Q(fecha__gt=hoy) | Q(fecha=hoy, hora__gt=hora_actual)
-            ).order_by('fecha', 'hora').first(),
+            'ultima_consulta_fecha': paciente.ultima_consulta_fecha,
+            'ultima_consulta_hora': paciente.ultima_consulta_hora,
+            'siguiente_consulta_fecha': paciente.siguiente_consulta_fecha,
+            'siguiente_consulta_hora': paciente.siguiente_consulta_hora,
         }
-        for paciente in pacientes_medico
+        for paciente in page_obj
     ]
-
-    if filtro_proxima == 'si':
-        pacientes = [paciente for paciente in pacientes if paciente['siguiente_consulta']]
-    elif filtro_proxima == 'no':
-        pacientes = [paciente for paciente in pacientes if not paciente['siguiente_consulta']]
+    pagination_params = request.GET.copy()
+    pagination_params.pop('page', None)
 
     template = 'agenda/pacientes.html'
     context = {
         'pacientes': pacientes,
+        'page_obj': page_obj,
+        'pagination_query': pagination_params.urlencode(),
         'busqueda': busqueda,
         'filtro_proxima': filtro_proxima,
         'especialidad': base_f.getEspecialidad_medico(request),
@@ -359,7 +368,11 @@ def editar_consulta(request, consulta_id):
         return redirect('calendario')
 
     if request.method == 'POST':
-        form = ConsultaEditForm(request.POST, instance=consulta)
+        form = ConsultaEditForm(
+            request.POST,
+            instance=consulta,
+            fecha_seleccionada=request.POST.get('fecha') or consulta.fecha,
+        )
         if form.is_valid():
             nueva_fecha = form.cleaned_data['fecha']
             nueva_hora = form.cleaned_data['hora']
@@ -381,7 +394,11 @@ def editar_consulta(request, consulta_id):
             'estado': consulta.estado,
             'motivo': consulta.motivo,
         }
-        form = ConsultaEditForm(instance=consulta, initial=datos_iniciales)
+        form = ConsultaEditForm(
+            instance=consulta,
+            initial=datos_iniciales,
+            fecha_seleccionada=consulta.fecha,
+        )
 
     return render(request, 'agenda/consulta_form.html', {
         'form': form,

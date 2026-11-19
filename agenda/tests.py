@@ -1,9 +1,14 @@
 from datetime import date, time, timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from agenda.forms import ConsultaEditForm
 from agenda.models import Consulta, Medico, Paciente
+from agenda.utils import BaseFunctions
 
 
 class LoginAccessTests(TestCase):
@@ -33,11 +38,48 @@ class LoginAccessTests(TestCase):
         self.assertNotIn('_auth_user_id', self.client.session)
 
 
+class AgendaIntervalTests(TestCase):
+    def test_calendar_and_edit_form_share_the_requested_intervals(self):
+        intervals = BaseFunctions.get_intervals_for_day(date(2026, 11, 19))
+        choices = [value for value, _label in ConsultaEditForm().fields['hora'].choices]
+
+        self.assertEqual(len(intervals), 35)
+        self.assertEqual(intervals[0], time(9, 0))
+        self.assertEqual(intervals[28], time(16, 0))
+        self.assertEqual(intervals[29], time(16, 30))
+        self.assertEqual(intervals[-1], time(19, 0))
+        self.assertEqual(choices, [interval.strftime('%H:%M') for interval in intervals])
+
+    def test_edit_form_generates_intervals_for_the_selected_consultation_date(self):
+        fecha_consulta = date(2026, 11, 19)
+        consulta = Consulta(fecha=fecha_consulta, hora=time(10, 0))
+
+        with patch.object(BaseFunctions, 'get_intervals_for_day', return_value=[]) as generar_intervalos:
+            ConsultaEditForm(instance=consulta, fecha_seleccionada=fecha_consulta)
+
+        generar_intervalos.assert_called_once_with(fecha_consulta)
+
+    def test_bound_edit_form_uses_the_submitted_consultation_date(self):
+        fecha_consulta = date(2026, 11, 20)
+        consulta = Consulta(fecha=date(2026, 11, 19), hora=time(10, 0))
+        datos = {
+            'fecha': fecha_consulta.isoformat(),
+            'hora': '16:00',
+            'estado': 'PROGRAMADA',
+            'motivo': '',
+        }
+
+        with patch.object(BaseFunctions, 'get_intervals_for_day', return_value=[]) as generar_intervalos:
+            ConsultaEditForm(data=datos, instance=consulta, fecha_seleccionada=fecha_consulta)
+
+        generar_intervalos.assert_called_once_with(fecha_consulta)
+
+
 class PacientesSearchTests(TestCase):
     def setUp(self):
         User = get_user_model()
         user = User.objects.create_user(username='doctor', password='secret123', es_medico=True)
-        medico = Medico.objects.create(usuario=user)
+        self.medico = Medico.objects.create(usuario=user)
         self.client.force_login(user)
 
         self.paciente_con_proxima = Paciente.objects.create(
@@ -60,13 +102,13 @@ class PacientesSearchTests(TestCase):
         )
         Consulta.objects.create(
             paciente=self.paciente_con_proxima,
-            medico=medico,
+            medico=self.medico,
             fecha=date.today() + timedelta(days=1),
             hora=time(10, 0),
         )
         Consulta.objects.create(
             paciente=self.paciente_sin_proxima,
-            medico=medico,
+            medico=self.medico,
             fecha=date.today() - timedelta(days=1),
             hora=time(10, 0),
         )
@@ -94,6 +136,35 @@ class PacientesSearchTests(TestCase):
 
         self.assertContains(response, 'LUIS PEREZ ROJAS')
         self.assertNotContains(response, 'ANA GOMEZ DIAZ')
+
+    def test_paginates_25_patients_with_bounded_database_queries(self):
+        for index in range(24):
+            paciente = Paciente.objects.create(
+                rut=str(20000000 + index),
+                dv='0',
+                nombre=f'Paciente {index}',
+                apPaterno='Prueba',
+                apMaterno='Pagina',
+                fecha_nacimiento=date(1990, 1, 1),
+            )
+            Consulta.objects.create(
+                paciente=paciente,
+                medico=self.medico,
+                fecha=date.today() + timedelta(days=index + 2),
+                hora=time(10, 0),
+            )
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(reverse('pacientes'))
+
+        self.assertEqual(len(response.context['pacientes']), 25)
+        self.assertEqual(response.context['page_obj'].paginator.count, 26)
+        self.assertContains(response, 'Página 1 de 2')
+        self.assertContains(response, '?page=2')
+        self.assertLessEqual(len(queries), 8)
+
+        second_page = self.client.get(reverse('pacientes'), {'page': 2})
+        self.assertEqual(len(second_page.context['pacientes']), 1)
 
 
 class PacientesEditTests(TestCase):

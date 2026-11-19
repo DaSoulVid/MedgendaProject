@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from django import forms
 from .models import Consulta, Paciente
+from .utils import BaseFunctions as base_f
 
 # Estilo de formulario base compartido por casi todos los campos.
 # Se usa para evitar repetir la misma 'class' en cada widget.
@@ -172,20 +173,27 @@ class ConsultaEditForm(forms.ModelForm):
         model = Consulta
         fields = ['fecha', 'hora', 'estado', 'motivo']
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, fecha_seleccionada=None, **kwargs):
         super().__init__(*args, **kwargs)
-        intervalos = []
-        hora_inicio = 9
-        hora_fin = 14
-        minuto = 0
-        while hora_inicio < hora_fin or (hora_inicio == hora_fin and minuto == 0):
-            valor = f"{hora_inicio:02d}:{minuto:02d}"
-            intervalos.append((valor, valor))
-            minuto += 15
-            if minuto == 60:
-                minuto = 0
-                hora_inicio += 1
-        self.fields['hora'].choices = intervalos
+        if not fecha_seleccionada:
+            fecha_seleccionada = (
+                (self.data.get('fecha') if self.is_bound else None)
+                or self.initial.get('fecha')
+                or getattr(self.instance, 'fecha', None)
+            )
+        if isinstance(fecha_seleccionada, str):
+            try:
+                fecha_seleccionada = date.fromisoformat(fecha_seleccionada)
+            except ValueError:
+                fecha_seleccionada = getattr(self.instance, 'fecha', None)
+        if fecha_seleccionada is None:
+            fecha_seleccionada = date.today()
+
+        intervalos = base_f.get_intervals_for_day(fecha_seleccionada)
+        self.fields['hora'].choices = [
+            (hora.strftime('%H:%M'), hora.strftime('%H:%M'))
+            for hora in intervalos
+        ]
 
     def clean_hora(self):
         hora = self.cleaned_data.get('hora')

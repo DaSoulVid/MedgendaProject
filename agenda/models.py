@@ -99,6 +99,9 @@ class Consulta(models.Model):
 
     class Meta:
         unique_together = ('medico', 'fecha', 'hora')
+        indexes = [
+            models.Index(fields=['medico', 'paciente', 'fecha', 'hora'], name='cons_med_pac_fecha_hr_idx'),
+        ]
 
     def __str__(self):
         return f"Cita: {self.paciente.nombre} con {self.medico} | {self.fecha} {self.hora}"
