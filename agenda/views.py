@@ -330,7 +330,7 @@ def pacientes(request):
     elif filtro_proxima == 'no':
         pacientes_medico = pacientes_medico.filter(tiene_proxima=False)
 
-    page_obj = Paginator(pacientes_medico, 5).get_page(request.GET.get('page'))
+    page_obj = Paginator(pacientes_medico, 25).get_page(request.GET.get('page'))
     pacientes = [
         {
             'id': paciente.pk,
